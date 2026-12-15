@@ -1,3 +1,7 @@
-# Build Log
+## Day 1 — 2026-12-15
 
-> **Pending:** The assignment's exact Day 1 log template has not been supplied. This file is intentionally unfinished until that template is available. No template fields or retrospective answers have been invented.
+**Hours worked:** Not recorded\
+**Shipped today:** Initialized the React + TypeScript + Vite + Tailwind frontend and FastAPI backend; added `/health` and verified frontend proxy communication. Added architecture documentation, ESLint, TypeScript checks, Vitest, Ruff, mypy, pytest health coverage, and GitHub Actions CI. All configured checks passed.\
+**Learned:** No learning notes were recorded.\
+**Stuck on:** Initial package downloads and esbuild launches were blocked by the sandbox; approved access resolved this.\
+**Tomorrow:** No plan recorded.
