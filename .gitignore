@@ -25,6 +25,7 @@ dist/
 htmlcov/
 coverage/
 *.tsbuildinfo
+**/.tmp/
 
 # Editors and OS
 .vscode/
