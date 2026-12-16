@@ -12,6 +12,15 @@ router = APIRouter(prefix="/v1/intake", tags=["intake"])
 @router.post("", response_model=IntakeResponse)
 async def extract_workloads(body: IntakeRequest, request: Request) -> IntakeResponse:
     """Extract editable workload drafts; never calculates costs or recommendations."""
+    if len(body.description) > settings.intake_max_description_chars:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Workload description exceeds the configured limit of "
+                f"{settings.intake_max_description_chars} characters."
+            ),
+        )
+
     api_key = (
         settings.openai_api_key.get_secret_value() if settings.openai_api_key is not None else None
     )

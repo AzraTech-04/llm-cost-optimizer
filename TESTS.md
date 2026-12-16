@@ -47,6 +47,36 @@ Task 2.8 verification: Ruff and Ruff format checks passed; mypy passed with no i
 
 Task 2.9 backend verification: Ruff check and format check passed; mypy passed with no issues in 33 source files; pytest passed **65 tests**, including six public-report and OG-image tests. Frontend ESLint and TypeScript passed. Vitest and Vite build were attempted but could not start esbuild because Windows returned `spawn EPERM`; an elevated retry was blocked before execution because the approval service could not initialize with a disk-space error. Those two frontend checks remain unverified for Task 2.9.
 
+## Task 3.1 complete MVP audit (2026-12-17)
+
+Current run from the repository checkout:
+
+- Backend Ruff check passed; Ruff format check passed (40 files); mypy passed (33 source files); pytest passed **65 tests**.
+- Frontend ESLint passed; TypeScript typecheck passed.
+- Frontend Vitest was blocked before test discovery/execution: esbuild config startup failed with Windows `spawn EPERM`. Frontend production build was blocked at the same Vite/esbuild startup. Frontend test count from this run is **0 executed** (the test files exist but did not run).
+- Test inventory contains 13 cost-engine test functions and 13 intake test functions. The intake suite includes mocked OpenAI structured-response/schema validation and failure/manual fallback coverage. Automated backend suite total is 65, exceeding the 8-test minimum; at least five engine scenarios and two LLM validation scenarios are covered.
+- These are automated unit/API tests with fake stores and mocked provider/email/DB transports. No live OpenAI, Supabase/Postgres migration or DB, Resend delivery, browser visual review, or production social crawler was used.
+
+### Feature audit
+
+| Feature | Result | Evidence / gap |
+| --- | --- | --- |
+| Workload inputs, validation, persistence | PASS | Multi-workload form, integer/percentage and catalogue validation; localStorage persistence with invalid-data fallback. Persistence is browser-local until a report is saved. |
+| Model catalogue, pricing, quality tiers | PASS | Six-provider registry, source URLs and review states; unverified/missing prices are excluded. Quality assessments remain unassigned, so quality-based routing is intentionally unavailable. Pricing freshness/accuracy is not live-verified in this audit. |
+| AI extraction, schema validation, manual fallback | PASS (automated only) | Structured OpenAI JSON request, Pydantic validation, timeout/missing-key/invalid-output tests and editable manual entry. No live provider call. |
+| Cost engine, optimization, double-counting | PASS (with disclosed assumptions) | Decimal calculations, verified-price gating, batch only on eligible share, commitment only on remaining share, caching withheld without assumptions. Commitment discount is an explicit unverified 20% assumption. |
+| Results dashboard, recommendations, savings chart | BLOCKED (build) | Dashboard, recommendation rendering and chart source are present with frontend tests, but Vitest and production bundle could not run because of `spawn EPERM`; browser visual behavior is unverified. |
+| Supabase connectivity, migrations, lead capture, email | BLOCKED (live integration) | Three SQL migrations and Postgres stores, TLS, lead capture, and Resend sender are implemented; automated tests use mocked/fake integrations. No live DB/migrations/email was verified. Environment files exist locally, but this audit did not inspect their values. |
+| Public reports, privacy, OG images, social sharing | PASS (automated only) | Server-rendered report metadata, dynamic OG PNG, no-index unavailable reports, report output excludes contact fields; frontend share controls tested in source but Vitest blocked. Live crawler/social preview not checked. |
+
+### Prioritized fixes / blockers
+
+1. Unblock Windows esbuild child-process startup, then rerun Vitest and the production build; neither frontend suite nor bundle has a current result.
+2. Apply migrations to a configured Supabase/Postgres instance and verify create/read/report/lead flows over TLS.
+3. Perform a controlled live OpenAI extraction and Resend delivery check with valid deployment configuration; do not use secrets in logs.
+4. Independently refresh/review model prices, eligibility, and quality evidence before presenting recommendations as production-verified. Quality tiers are currently unassigned and 20% commitment savings are assumptions.
+5. Verify report URLs and OG previews against deployed app URL using external social crawlers.
+
 Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check, mypy, and pytest; all passed (65 tests). Frontend ESLint and TypeScript passed. Vitest and production build again failed before test/build execution because esbuild child-process startup returned `spawn EPERM`; the frontend test suite and production bundle therefore remain unverified. A repository scan found no live credential patterns; its only credential-shaped match is a synthetic URL in a test. The database URL in `backend/.env.example` is now blank, `.env` files are ignored, and `.env.example` files remain tracked intentionally.
 
 ## Manual verification
@@ -54,3 +84,35 @@ Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check
 - Backend API tests exercised `POST /api/v1/optimize` success and unknown-model 422 behavior through FastAPI's test client.
 - No live provider request, Resend email, Supabase/Postgres migration or database operation, or browser-based visual review was performed for this task. Lead/report endpoints and Postgres query behavior were tested through the FastAPI client and mocked provider/database transports. Apply all three SQL migrations in order and verify a sender domain before deployment.
 - Prices, quality tiers, cache assumptions, and committed-capacity terms remain subject to the verification/manual-review states described in [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
+
+## Task 3.2 security and privacy audit (2026-12-17)
+
+- Fixed enforcement of `INTAKE_MAX_DESCRIPTION_CHARS`, which was configured but unused; added a route-level regression test.
+- Public report creation and reads now replace client-supplied workload IDs with opaque labels, preventing PII accidentally placed in an ID from appearing in new or legacy public output; added regression coverage.
+- Added a mocked prompt-injection regression test verifying hostile text remains only in the user message while the system prompt treats it as untrusted and output stays strict-schema constrained.
+- Backend Ruff check and format check passed; mypy passed (33 source files); pytest passed **69 tests**; `pip check` passed. Frontend ESLint, TypeScript, and `npm audit --audit-level=moderate` passed (0 reported vulnerabilities).
+- Vitest and Vite production build remain blocked before execution by Windows `spawn EPERM` from esbuild. `pip-audit` is not installed, so Python dependency vulnerability scanning is **BLOCKED**; pip consistency check passed but is not a vulnerability scan.
+- `.env` and `.env.*` are ignored, local backend/frontend `.env` files are ignored, and no environment/PEM/key files appear in tracked paths or repository commit path names. Do not infer deployed secret safety from this local scan; rotate any previously exposed credentials.
+- RLS, privilege revocations, TLS requirements, parameterized SQL, and public report field separation were inspected and covered by static/mock tests. Live Supabase grants/RLS, TLS connectivity, trusted proxy IP behavior, LLM prompt-injection resistance, and email delivery were not verified.
+- See [SECURITY.md](SECURITY.md) for deployment guidance and remaining verification limits.
+
+## Task 3.3 end-to-end testing and UI polish (2026-12-17)
+
+- Added a mocked FastAPI journey regression covering health/catalogue, manual workload calculation, report creation, lead submission, mocked email delivery, and public report retrieval/privacy. This tests connected API behavior; browser clicks and live integrations remain separate.
+- Improved keyboard focus visibility for interactive controls, increased small secondary text contrast/readability in selected form and result areas, set a 44px minimum target for common action controls, and made the landing headline fluid down to 320px.
+- Backend Ruff/format checks passed; mypy passed (33 source files); pytest passed **70 tests**. Frontend ESLint and TypeScript passed.
+- Frontend Vitest and Vite production build remain **BLOCKED** before execution by esbuild Windows `spawn EPERM`. As a result, existing frontend tests, responsive rendering, keyboard walkthrough, and visual regressions could not be run in a browser.
+- Responsive behavior was reviewed in source at CSS breakpoints (<=900px, <=680px, <=370px) and the page minimum is 320px, but it was not rendered at 320px, 390px, 768px, or 1440px. Those viewport results are **BLOCKED**, not passed.
+- Mobile Lighthouse is **BLOCKED**: no build could be produced and no Lighthouse runner is installed. No Performance, Accessibility, or Best Practices scores are available; targets (85/90/90) are unverified.
+- Email, Supabase/Postgres, OpenAI extraction, and external public report sharing remain mock/source-only in the journey test. No live email or DB calls were made.
+
+## Day 3 closing audit (2026-12-17)
+
+- Reviewed Tasks 3.1–3.3 and Git history. Latest commit is `5d662f0` from 2026-12-16; there are no commits dated 2026-12-17. Day 3 changes are present in the working tree and remain uncommitted.
+- Final backend run: Ruff check passed; Ruff format check passed (41 files); mypy passed (33 source files); pytest passed **70 tests**; `pip check` passed.
+- Final frontend run: ESLint passed and TypeScript typecheck passed. Vitest executed **0 tests** because Vite config startup failed at esbuild with Windows `spawn EPERM`. Production build is **BLOCKED** by the same process-start failure.
+- npm audit previously reported **0 vulnerabilities** in Task 3.2. Python `pip-audit` remains unavailable in the environment, so Python CVE scanning is unverified.
+- Security fixes in this working tree: enforce configured intake text length; replace client workload IDs with opaque identifiers on public report creation and reads (including legacy stored reports). Tests cover both fixes. Repository current contents and all available Git history were scanned for common OpenAI, Supabase, Resend, and credentialed Postgres URL patterns; **0 matches**. No actual `.env` secrets file (excluding `.env.example` templates), PEM, key, or credentials file appears in tracked paths/history path names. Local ignored `.env` values were not inspected; keep those files private.
+- Lighthouse: **no results**. Performance, Accessibility, and Best Practices scores are unavailable, so the requested thresholds remain unverified. No browser rendering was performed at 320px, 390px, 768px, or 1440px.
+- Remaining deployment blockers: resolve esbuild `spawn EPERM` and rerun frontend tests/build; run browser viewport/accessibility checks and mobile Lighthouse; apply and verify all database migrations and least-privilege/RLS grants over TLS; configure and verify production server-side environment secrets; perform controlled live OpenAI extraction and Resend delivery checks; verify deployed report links and social previews. Do not treat mocked database/email/provider tests as live integration evidence.
+- Day 3 working hours and personal reflection are recorded in [BUILD_LOG.md](BUILD_LOG.md) from user-provided input.

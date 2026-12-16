@@ -26,6 +26,25 @@ class ReportStore(Protocol):
     async def get(self, report_id: UUID) -> ReportResponse | None: ...
 
 
+def _public_report(report: ReportResponse) -> ReportResponse:
+    """Remove client-controlled identifiers from public report representations."""
+    public_inputs = [
+        workload.model_copy(update={"id": f"workload-{index}"})
+        for index, workload in enumerate(report.workload_inputs, start=1)
+    ]
+    public_results = report.calculated_results.model_copy(
+        update={
+            "workloads": [
+                workload.model_copy(update={"workload_id": f"workload-{index}"})
+                for index, workload in enumerate(report.calculated_results.workloads, start=1)
+            ]
+        }
+    )
+    return report.model_copy(
+        update={"workload_inputs": public_inputs, "calculated_results": public_results}
+    )
+
+
 def get_report_store() -> PostgresReportStore:
     if settings.database_url is None:
         raise HTTPException(status_code=503, detail="Report storage is not configured.")
@@ -38,15 +57,21 @@ async def create_report(
     store: ReportStore = Depends(get_report_store),  # noqa: B008
 ) -> ReportResponse:
     """Recalculate submitted workloads on the server, then persist a public report."""
+    # Workload IDs are client-controlled and are returned by public report APIs.
+    # Replace them before calculation and storage so callers cannot publish PII there.
+    public_workloads = [
+        workload.model_copy(update={"id": f"workload-{index}"})
+        for index, workload in enumerate(body.workloads, start=1)
+    ]
     try:
-        calculated_results = optimize(OptimizeRequest.model_validate(body.model_dump()))
+        calculated_results = optimize(OptimizeRequest(workloads=public_workloads))
     except CostEngineInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     catalogue: ModelCatalogueResponse = get_model_catalogue()
     try:
         return await store.create(
-            body.workloads,
+            public_workloads,
             calculated_results,
             catalogue.verified_on.isoformat(),
         )
@@ -66,7 +91,7 @@ async def get_report(
         raise HTTPException(status_code=503, detail="Report storage is unavailable.") from exc
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found.")
-    return report
+    return _public_report(report)
 
 
 @router.get("/{report_id}/og.png", response_class=Response, include_in_schema=False)

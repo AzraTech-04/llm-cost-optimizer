@@ -83,6 +83,8 @@ def test_create_report_recalculates_and_persists_server_results(store: FakeRepor
     assert body["calculated_results"]["monthly_current_cost_usd"] == "28.00"
     assert store.results.monthly_savings_usd == Decimal("5.60")
     assert len(store.inputs) == 1
+    assert store.inputs[0].id == "workload-1"
+    assert store.results.workloads[0].workload_id == "workload-1"
 
 
 def test_create_report_rejects_client_calculated_results(store: FakeReportStore) -> None:
@@ -114,9 +116,54 @@ def test_get_report_returns_persisted_public_data_without_lead_fields(
 
     assert created.status_code == 201
     assert response.status_code == 200
-    assert response.json()["workload_inputs"][0]["id"] == "report-workload"
+    assert response.json()["workload_inputs"][0]["id"] == "workload-1"
     assert "email" not in response.json()
     assert "lead" not in response.json()
+
+
+def test_public_report_replaces_personal_data_in_client_workload_ids(
+    store: FakeReportStore,
+) -> None:
+    request_body = payload()
+    request_body["workloads"][0]["id"] = "person@example.com"
+
+    response = client.post("/api/v1/reports", json=request_body)
+
+    assert response.status_code == 201
+    assert "person@example.com" not in response.text
+    assert response.json()["workload_inputs"][0]["id"] == "workload-1"
+    assert response.json()["calculated_results"]["workloads"][0]["workload_id"] == "workload-1"
+
+
+def test_public_report_read_masks_personal_data_in_legacy_workload_ids(
+    store: FakeReportStore,
+) -> None:
+    client.post("/api/v1/reports", json=payload())
+    assert store.report is not None
+    stored = store.report
+    store.report = stored.model_copy(
+        update={
+            "workload_inputs": [
+                stored.workload_inputs[0].model_copy(update={"id": "legacy@example.com"})
+            ],
+            "calculated_results": stored.calculated_results.model_copy(
+                update={
+                    "workloads": [
+                        stored.calculated_results.workloads[0].model_copy(
+                            update={"workload_id": "legacy@example.com"}
+                        )
+                    ]
+                }
+            ),
+        }
+    )
+
+    response = client.get(f"/api/v1/reports/{REPORT_ID}")
+
+    assert response.status_code == 200
+    assert "legacy@example.com" not in response.text
+    assert response.json()["workload_inputs"][0]["id"] == "workload-1"
+    assert response.json()["calculated_results"]["workloads"][0]["workload_id"] == "workload-1"
 
 
 def test_get_report_returns_404_for_unknown_id(store: FakeReportStore) -> None:
