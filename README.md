@@ -39,6 +39,31 @@ Open <http://localhost:5173>. The Vite development server proxies `/api` request
 
 Saved reports are publicly viewable at `/report/:id`; older `/reports/:id` links redirect to the canonical URL. FastAPI serves the initial HTML with report-specific Open Graph and Twitter Card metadata, and `/api/v1/reports/:id/og.png` generates the branded preview image. Set backend `PUBLIC_APP_URL` to the HTTPS public origin. In production, route `/report/*`, `/reports/*`, and `/api/*` to FastAPI, and serve the Vite build's `/assets/*` files from the same public origin. Configure the production web server to forward unknown `/report/*` paths to FastAPI so social crawlers receive the server-rendered metadata. The report API and preview image use report data only; contact details remain in the separate lead store.
 
+## Production deployment (Render API + Vercel frontend)
+
+The repository includes a Render Blueprint in `render.yaml` and Vercel routing rules in `frontend/vercel.json`. Deploy the API to Render first, then deploy `frontend/` as a Vercel project. The Vercel rewrites send `/api/*`, `/report/*`, and `/reports/*` to the Render API while the final SPA rewrite sends other page paths to `index.html`. Report pages therefore keep FastAPI's server-generated social metadata, while their JavaScript and CSS assets load from Vercel. The browser calls the same-origin `/api` path through Vercel, so this arrangement does not require permissive cross-origin access.
+
+### Vercel dashboard settings
+
+- **Framework Preset:** Vite
+- **Root Directory:** `frontend`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Install Command:** `npm install`
+- **Production Environment Variable:** `VITE_API_BASE_URL=/api`
+
+No secret belongs in a Vercel `VITE_*` variable. `VITE_API_BASE_URL` is a public path only. The Vercel rewrites currently target `https://tokenwise-api.onrender.com`, matching the Render service name in `render.yaml`; if Render assigns a different public hostname, update all four Render destinations in `vercel.json` before deploying Vercel.
+
+After Vercel assigns the production domain, set Render's `PUBLIC_APP_URL` to that HTTPS origin (for example, `https://your-project.vercel.app`, or your verified custom domain). This is required for canonical report URLs, social metadata, and asset links in the server-rendered HTML. Add any production custom domain in Vercel and keep Render's `PUBLIC_APP_URL` aligned with the canonical domain. The browser and crawlers should use HTTPS; Vercel provides HTTPS for its domains and custom domains after DNS/TLS setup.
+
+### Production verification status (2026-12-18)
+
+The expected Render URL `https://tokenwise-api.onrender.com/health` returned HTTP 503 twice during public checks (Render's application-loading page, not the FastAPI health JSON). `https://tokenwise.vercel.app/` returned HTTP 200 but serves an unrelated cryptocurrency dashboard, not this repository's frontend. The repository has no GitHub deployment records, so neither URL is confirmed as a deployment of this project. Do not publish or use `tokenwise.vercel.app` as the TokenWise production URL. Production verification is blocked pending the actual Vercel and Render URLs and healthy services. Detailed results are recorded in `TESTS.md`.
+
+### Local frontend development
+
+Copy `frontend/.env.example` to `frontend/.env`. `VITE_API_BASE_URL` stays `/api`; set `API_PROXY_TARGET` to the backend URL used by the Vite development proxy. This proxy setting is development-only and is not embedded in the production browser bundle.
+
 ## Quality checks
 
 Frontend checks (run from `frontend/`):

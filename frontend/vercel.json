@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/health",
+      "destination": "https://tokenwise-api.onrender.com/health"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://tokenwise-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/report/:path*",
+      "destination": "https://tokenwise-api.onrender.com/report/:path*"
+    },
+    {
+      "source": "/reports/:path*",
+      "destination": "https://tokenwise-api.onrender.com/reports/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

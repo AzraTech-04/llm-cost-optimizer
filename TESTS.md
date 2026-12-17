@@ -116,3 +116,41 @@ Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check
 - Lighthouse: **no results**. Performance, Accessibility, and Best Practices scores are unavailable, so the requested thresholds remain unverified. No browser rendering was performed at 320px, 390px, 768px, or 1440px.
 - Remaining deployment blockers: resolve esbuild `spawn EPERM` and rerun frontend tests/build; run browser viewport/accessibility checks and mobile Lighthouse; apply and verify all database migrations and least-privilege/RLS grants over TLS; configure and verify production server-side environment secrets; perform controlled live OpenAI extraction and Resend delivery checks; verify deployed report links and social previews. Do not treat mocked database/email/provider tests as live integration evidence.
 - Day 3 working hours and personal reflection are recorded in [BUILD_LOG.md](BUILD_LOG.md) from user-provided input.
+
+## Task 4.3 production verification (2026-12-18)
+
+### Production endpoints
+
+- **Render health: FAIL.** `https://tokenwise-api.onrender.com/health` returned HTTP 503 with Render's application-loading page on two checks; it did not return the app's `{"status":"ok"}` response.
+- **Vercel frontend: FAIL / wrong site.** `https://tokenwise.vercel.app/` returned HTTP 200 but served a cryptocurrency dashboard titled “TokenWise Dashboard,” with a Vite default title/favicon. It is not this repository's LLM cost optimizer. Do not present that hostname as the deployed frontend.
+- **Deployment ownership/status: BLOCKED.** The public GitHub deployments API returned an empty deployment list. No confirmed deployment URL for this repository is available in the workspace. These hostnames were deployment assumptions from Task 4.2, not verified production URLs.
+
+### Live flow and security checks
+
+| Check | Result | Evidence / limitation |
+| --- | --- | --- |
+| AI extraction with OpenAI | BLOCKED | Render health is unavailable; no provider request was made. |
+| Manual workload input and optimization | BLOCKED (live) | The available Vercel hostname is an unrelated app. Local API tests pass. |
+| Lead persistence and actual Resend delivery | BLOCKED | No lead or email was submitted because no healthy, confirmed TokenWise deployment was available. No email was sent. |
+| Public report persistence/privacy, dynamic OG image and social metadata | BLOCKED (live) | No confirmed backend/database is reachable to create and retrieve a report. Automated route/privacy tests pass. |
+| Supabase migrations, TLS connection, RLS/grants, shared rate limits, `$5/day` ledger | BLOCKED (live) | No database operation was run. These still require a live integration check with the intended least-privilege role. |
+| HTTPS | PARTIAL | Both probed hostnames were fetched over HTTPS, but the frontend hostname is the wrong app and the backend returned 503. This does not verify the production app, database TLS, or end-to-end browser traffic. |
+| CORS, SPA refresh, report page routing | BLOCKED (live) | No valid deployed frontend/API pairing exists to exercise. The checked-in Vercel configuration routes same-origin API/report paths to Render. |
+| Mobile Lighthouse | BLOCKED | No confirmed production TokenWise URL was available. No scores were collected; Performance ≥85, Accessibility ≥90, and Best Practices ≥90 remain unverified. |
+
+### CI and local verification
+
+- Public GitHub Actions **CI run #5 passed** on commit `4eb1642c813be1dfc820f2ecb53fa62a78a9bfe6` on 2026-12-16: [run details](https://github.com/AzraTech-04/llm-cost-optimizer/actions/runs/49888754486). The run predates the current uncommitted deployment configuration and is not evidence that it passed CI.
+- Local frontend checks on the current working tree: ESLint passed, TypeScript passed, Vitest passed (**33 tests**), and production Vite build passed.
+- Local backend checks on the current working tree: Ruff passed, mypy passed (**33 source files**), and pytest passed (**70 tests**).
+- No production data was created and no email was sent. No deployment was triggered because no valid target deployment or owned frontend domain could be established.
+
+### Remaining blockers
+
+1. Provide or configure the actual Vercel production URL and Render service URL; deploy the current repository revision to those services and confirm `/health` returns HTTP 200 JSON.
+2. Confirm `PUBLIC_APP_URL` and Vercel rewrite destinations use those actual URLs, then rerun page refresh, API, report metadata, and OG image checks.
+3. Complete the real AI, manual, optimization, lead, email, report, privacy, Supabase, rate-limit, and budget checks against staging/production without exposing credentials.
+4. Run mobile Lighthouse on the confirmed production frontend and record all three scores before marking release verification complete.
+
+
+- Day 4 secret-protection check: backend/.env and frontend/.env are ignored; no non-example .env files or credential/key paths are tracked; no secret-like VITE_* variable names were found in frontend source or its env example. Values were not read or printed.
