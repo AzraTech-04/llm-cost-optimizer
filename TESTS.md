@@ -182,20 +182,65 @@ Commands were run from the indicated directories on the current checkout:
 | Area | Command | Result |
 | --- | --- | --- |
 | Backend lint | `python -m ruff check .` (`backend/`) | PASS — “All checks passed!” |
+| Backend format | `python -m ruff format --check .` (`backend/`) | PASS — 42 files already formatted |
 | Backend types | `python -m mypy app` (`backend/`) | PASS — no issues in 33 source files |
-| Backend tests | `python -m pytest` (`backend/`) | PASS — 70 passed in 3.12s |
+| Backend tests | `python -m pytest` (`backend/`) | PASS — 70 passed in 3.00s |
 | Frontend lint | `npm run lint` (`frontend/`) | PASS — exit 0 |
 | Frontend types | `npm run typecheck` (`frontend/`) | PASS — exit 0 |
 | Frontend tests | `npm test` (`frontend/`) | BLOCKED before discovery — Vite/esbuild config startup failed with Windows `spawn EPERM`; 0 tests executed |
-| Frontend production build | `npm run build` (`frontend/`) | NOT RUN in this verification session; prior historical entries conflict, so no current pass is claimed |
+| Frontend production build | `npm run build` (`frontend/`) | BLOCKED before Vite config load — Windows esbuild startup failed with `spawn EPERM`; no bundle produced |
 
-The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes to `main` only (no `pull_request` trigger), runs lint/typecheck/Vitest for frontend and Ruff/mypy/pytest for backend, and does not run `npm run build`. A documented GitHub Actions run passed on 2026-12-16, but it predates the current revision and is not current CI evidence.
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes to `main` only (no `pull_request` trigger). The frontend build step was added in Task 5.3.2; the earlier GitHub Actions run predates that change and is not current CI evidence.
 
-Screenshots, a confirmed live demo link, a demo video, deployed end-to-end verification, Lighthouse scores, live database/migration checks, live OpenAI extraction, and actual Resend delivery are **pending/unverified**. The 2026-12-18 endpoint observations above are the latest recorded deployment checks; the 2026-12-20 documentation audit did not repeat network deployment checks.
+Screenshots, a confirmed live demo link, a demo video, deployed end-to-end verification, Lighthouse scores, live database/migration checks, live OpenAI extraction, and actual Resend delivery are **pending/unverified**. During the 2026-12-20 final audit, requests to the configured GitHub, Render, and Vercel URLs failed with a local `WebException`, so no current HTTP response was obtained. The latest recorded endpoint response data remains the 2026-12-18 check above.
 
 ## Day 5 closing audit (2026-12-20)
 
-- Git history contains six commits on four distinct dates: 2026-12-15, 2026-12-16, 2026-12-17, and 2026-12-18. The latest commit is `c6c4274` on 2026-12-18. No Day 5 commit exists. Local `main` is one commit ahead of `origin/main`, and engineering/entrepreneurial documentation edits are uncommitted; no commit was created or backdated for this audit.
+- Snapshot at the time of that audit: Git history contained six commits on four distinct dates, 2026-12-15 through 2026-12-18; `c6c4274` was then HEAD and local `main` was one commit ahead of `origin/main`. Later documentation commit `992793f` (2026-12-20) added a fifth distinct commit date and synchronized `main` with its recorded origin ref. No commit was created or backdated for this audit.
 - `.github/workflows/ci.yml` runs on pushes to `main`; it has no `pull_request` trigger. It runs frontend lint, typecheck and Vitest, and backend Ruff, mypy and pytest. It does not run the production frontend build. The previous CI pass remains unverified as described above.
+- Setup check: `npm ci --dry-run --ignore-scripts --no-audit --no-fund` passed against the checked-in frontend lockfile. `python -m pip check` passed under Python 3.10.11. The local frontend runtime was Node 24.18.0/npm 11.16.0; CI requests Node 20. Backend requirements use version ranges and there is no Python lockfile, so this was not a clean-environment reproducibility proof. No environment values were included in this check.
 - `backend/.env` is present locally and ignored; its contents were not read. `frontend/.env` is absent. Only `.env.example` files are tracked. Git history path names contain no non-example `.env`, key, PEM, PFX/P12, or credentials files. Searches of tracked Git history found zero matches for checked OpenAI, Resend, credentialed Postgres URL, AWS access-key, and private-key patterns. This scan does not establish the safety of uninspected local values or unscanned credential formats.
 - No screenshot or demo-video files are present in the workspace. Live deployment remains unverified; the 2026-12-18 checks found an HTTP 503 Render endpoint and an unrelated app at the probed Vercel hostname.
+
+## Task 5.3.2 — Windows esbuild `spawn EPERM` diagnosis
+
+Environment inspection on Windows:
+
+- Node: `v24.18.1`; npm: `11.16.0`.
+- Installed tree contains Vite 6.4.6 with esbuild 0.25.12 and Vitest 2.1.9 with nested Vite 5.4.21/esbuild 0.21.5. Both platform executables are present and run directly: esbuild 0.25.12 (10,617,344 bytes) and esbuild 0.21.5 (9,913,856 bytes).
+- File and parent-directory ACLs include execute/read permission for the current user and `Users`; the binary did not appear missing or blocked by its ACL.
+- PowerShell reports `CurrentUser` execution policy `RemoteSigned`. This controls PowerShell scripts, not native executable launches; it was not changed.
+- A minimal Node `child_process.spawnSync` test trying to launch both `node.exe` and `esbuild.exe` returned `EPERM` for both. Vitest and Vite build fail at the same child-process spawn before Vite config loads or tests/build execute.
+
+**Conclusion:** This is an environment-level restriction on child processes launched by Node in this execution environment, not an application defect or absent esbuild binary. The exact enforcement layer is not exposed here. No security policy, antivirus, permissions, or application files were changed to bypass it.
+
+After adding `npm run build` to `.github/workflows/ci.yml`, frontend checks were rerun:
+
+| Command | Actual result |
+| --- | --- |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | BLOCKED before test discovery: Node could not spawn the esbuild service (`EPERM`); 0 tests executed |
+| `npm run build` | BLOCKED during Vite config load with the same `EPERM`; no production bundle produced. The preceding `tsc -b` stage completed. |
+
+The CI workflow now runs the build after lint, typecheck, and tests. Its hosted result cannot be verified from this environment; the previous recorded CI run predates this workflow edit.
+
+### Manual PowerShell verification
+
+Run from a normal developer PowerShell terminal in an environment where Node child processes are permitted. Do not run as Administrator or disable endpoint/security controls:
+
+```powershell
+Set-Location E:\llm-cost-optimizer\frontend
+node --version
+npm --version
+npm ci
+& .\node_modules\@esbuild\win32-x64\esbuild.exe --version
+node -e 'const { spawnSync } = require("node:child_process"); const r = spawnSync(process.execPath, ["-e", "process.exit(0)"], { encoding: "utf8" }); console.log(JSON.stringify({ status: r.status, error: r.error?.code ?? null })); if (r.error) process.exitCode = 1;'
+node -e 'const { spawnSync } = require("node:child_process"); const r = spawnSync("node_modules/@esbuild/win32-x64/esbuild.exe", ["--version"], { encoding: "utf8" }); console.log(JSON.stringify({ status: r.status, error: r.error?.code ?? null, stdout: r.stdout?.trim() })); if (r.error) process.exitCode = 1;'
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Record each actual exit code/output in this file. If Node still cannot spawn either child process in that normal terminal, ask the device administrator to diagnose the applicable application-control policy; do not weaken or bypass it.

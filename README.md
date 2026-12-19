@@ -79,7 +79,7 @@ Run from `frontend/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run 
 
 Run from `backend/`: `python -m ruff check .`, `python -m mypy app`, `python -m pytest`.
 
-The latest local results and CI scope are recorded in [TESTS.md](TESTS.md). GitHub Actions runs frontend lint, typecheck and Vitest plus backend Ruff, mypy and pytest on pushes to `main`; it does not run the production frontend build.
+The latest local results and CI scope are recorded in [TESTS.md](TESTS.md). GitHub Actions runs frontend lint, typecheck, Vitest and the production build plus backend Ruff, mypy and pytest on pushes to `main`.
 
 ## Documentation
 
