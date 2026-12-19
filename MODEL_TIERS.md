@@ -1,36 +1,38 @@
 # Model Tiers
 
-## Provider model tiers
+## Provider-relative catalogue labels
 
-`flagship`, `mid_tier`, and `smallest` describe relative provider positioning and model family size/capability as presented in official model documentation. They are catalogue navigation labels, not independent quality scores. Each assignment needs confirmation as provider offerings change. As of the 2026-12-15 verification pass:
+`flagship`, `mid_tier`, and `smallest` are navigation labels based on provider model-family positioning and the official model pages reviewed for the 2026-12-15 registry snapshot. They are not measured quality scores, and they do not imply equivalent quality across providers. These assignments are provisional and must be checked against current model IDs before operational use.
 
-| Provider | Flagship | Mid-tier | Smallest | Coverage notes |
+| Provider | Flagship | Mid-tier | Smallest | Official evidence and status |
 | --- | --- | --- | --- | --- |
-| OpenAI | GPT-6.3 Astra | GPT-6.1 Terra | GPT-6 Luna | Names and position follow [official model list](https://developers.openai.com/api/docs/models/all). |
-| Anthropic | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 | Positioning follows [model overview](https://platform.claude.com/docs/en/about-claude/models/overview). |
-| Google Gemini | Gemini 3.1 Pro Preview | Gemini 3 Flash Preview | **TODO: manual review** | A smallest currently available model was not confirmed. See [official model list](https://ai.google.dev/gemini-api/docs/models). |
-| Mistral | Mistral Large 4 | Mistral Small 4 | Ministral 3 (3B) | Models listed in [Mistral model catalogue](https://docs.mistral.ai/models). |
-| DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | **TODO: manual review** | Public API table provided two chat model entries in this pass; a smaller API model was not verified. [Official table](https://api-docs.deepseek.com/quick_start/pricing/). |
-| Groq (Llama) | Llama 3.3 70B Versatile | **TODO: manual review** | Llama 3.1 8B Instant | Current listed production model options are in [Groq production models](https://console.groq.com/docs/models); a distinct mid-tier was not confirmed. |
+| OpenAI | GPT-6.3 Astra | GPT-6.1 Terra | GPT-6 Luna | [Official models](https://developers.openai.com/api/docs/models/all). Snapshot positioning; recheck current catalogue. |
+| Anthropic | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 | [Model overview](https://platform.claude.com/docs/en/about-claude/models/overview). Provider family labels; not task-quality tiers. |
+| Google Gemini | Gemini 3.1 Pro Preview | Gemini 3 Flash Preview | Unassigned | [Official models](https://ai.google.dev/gemini-api/docs/models). Page now lists newer Gemini 4 family entries; snapshot assignments are stale pending model refresh. |
+| Mistral | Mistral Large 4 | Mistral Small 4 | Ministral 3 (3B) | [Model catalogue](https://docs.mistral.ai/models). The official catalogue now includes Mistral 5 preview entries; reassess this 2026-12-15 snapshot. |
+| DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | Unassigned | [Official model/pricing table](https://api-docs.deepseek.com/quick_start/pricing/). Snapshot covers the two listed API families, not the full universe of available/open models. |
+| Groq-hosted Llama | Llama 3.3 70B Versatile | Unassigned | Llama 3.1 8B Instant | [Groq supported models](https://console.groq.com/docs/models). These are hosted model offerings, not a complete Llama family classification. |
+
+The registry's source verification date is 2026-12-15. Official provider pages were revisited on 2026-12-20 and exposed newer model entries for at least Gemini and Mistral; the listed relative tiers must therefore be treated as a historical snapshot until the model registry is refreshed. This documentation does not change provider/model IDs or prices in code.
 
 ## Task quality tiers
 
-No task quality tiers or scores are assigned yet. The API returns `tier: null`, `score: null`, and `status: manual_review` for all six task types for every model. Published scores were not found and independently verified under a common harness for the exact API model/version set. This avoids treating benchmark results from different versions, prompts, tools, or evaluation setups as directly comparable.
+No model has an assigned task-quality tier or score. The API currently returns `tier: null`, `score: null`, and `status: manual_review` for each task type/model. Consequently, the optimizer does not recommend routing to alternatives based on quality at this time. This is an intentional evidence gate, not evidence that models have equal quality.
 
-| Task type | Candidate evidence | Comparability requirement / current status |
+| Task type | Candidate evaluation source | Why this evidence is not yet an assignment |
 | --- | --- | --- |
-| Chat | [Chatbot Arena](https://lmarena.ai/leaderboard) human preference leaderboard | Match exact model/version and capture leaderboard date/method. Manual review; no assignments. |
-| Classification / extraction | No common benchmark chosen | Use a representative, labeled task-specific dataset and report precision/recall or task-appropriate metrics. Manual review. |
-| Summarisation | [SummEval](https://aclanthology.org/2021.tacl-1.24/) and [UniSumEval](https://aclanthology.org/2024.findings-emnlp.227/) | Use a matched dataset and rubric; no exact-version results verified. Manual review. |
-| Code generation | [SWE-bench Verified](https://www.swebench.com/verified) | Match harness, tools, scaffold and model version; no matched result set verified. Manual review. |
-| RAG / Q&A | [RAGBench (TRACe)](https://arxiv.org/abs/2407.11005) | Keep retriever, corpus and prompt fixed; no comparable model-only result verified. Manual review. |
-| Agentic / multi-step | [GAIA](https://arxiv.org/abs/2311.12983) | Match tools, scaffold and execution budget; no exact-version comparable results verified. Manual review. |
+| Chat | [Chatbot Arena](https://lmarena.ai/leaderboard) | Exact model/version, date, sample and evaluation method must match. No current matched result set was captured. |
+| Classification / extraction | No common source selected | Needs a representative labeled dataset and task-appropriate precision/recall or other metric. |
+| Summarisation | [SummEval](https://aclanthology.org/2021.tacl-1.24/), [UniSumEval](https://aclanthology.org/2024.findings-emnlp.227/) | Requires a fixed dataset/rubric and exact model/version; no comparable run exists in the repository. |
+| Code generation | [SWE-bench Verified](https://www.swebench.com/verified) | Harness, tools, scaffold, model version and budget must match. No matched result set exists. |
+| RAG / Q&A | [RAGBench (TRACe)](https://arxiv.org/abs/2407.11005) | Retriever, corpus and prompt must be held constant. No comparable model-only results were recorded. |
+| Agentic / multi-step | [GAIA](https://arxiv.org/abs/2311.12983) | Tools, scaffold, execution budget and model version must match. No matched results were recorded. |
 
-## Evaluation method
+## Assignment and review rationale
 
-Before assigning a task tier, collect dated results for the exact provider model ID and version, use a task-appropriate credible benchmark, record the dataset split, prompt, tool/scaffold, inference settings, sample count and metric, and compare results only where the evaluation setup is materially matched. Keep evidence URLs and raw scores with the assignment. A benchmark name alone does not imply a tier. No invented scores, interviews, or quality claims are included here.
+Before assigning tiers, run a documented evaluation for exact provider model IDs and versions. Record source/evaluation URL, access date, dataset and split, prompt, tools/scaffold, inference settings, sample size, metric, raw score, and uncertainty. Compare only materially matched setups. A benchmark name or provider marketing description alone does not establish a tier. Refresh these assignments whenever the deployed model version or benchmark method changes.
 
 ## Verification history
 
-- Model catalogue/source review: 2026-12-15.
-- Quality tier evaluation: **TODO** — run matched evaluations and review evidence before assigning tiers.
+- 2026-12-15: Provider-relative labels and benchmark candidates recorded from official model pages and named evaluation sources. No task-quality assignments made.
+- 2026-12-20: Official catalogues spot-checked; newer Gemini and Mistral entries show that the relative tier table needs refresh. No benchmark runs or score assignments were performed.

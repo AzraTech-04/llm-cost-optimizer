@@ -1,13 +1,31 @@
 # Retrospective
 
-## What went well
+## 1. What decision did I make, and why?
 
-TODO: Record the author's observations.
+I chose React for the frontend, FastAPI for the backend, and Supabase PostgreSQL for shared persistence. I already knew these technologies, which let me spend more of the project time implementing the workload optimizer instead of learning a completely unfamiliar stack. I also wanted the application to have clear boundaries: React owns the browser experience, FastAPI validates requests and performs the cost calculations, and PostgreSQL holds the shared records and controls that cannot safely live in one browser or API process.
 
-## What could be improved
+That separation shaped practical decisions throughout the build. The browser keeps an unsaved workload draft locally, while the backend recalculates submitted reports using its own model registry rather than trusting client-supplied savings. Database-backed rate limits and the daily AI budget are shared across requests. Contact details are stored separately from public report data. The choice gave me a familiar way to build a full-stack prototype with a distinct responsibility for each layer. The trade-off is that the extra boundaries also mean more integration work: database connectivity, migrations, grants, TLS, and deployment routing all need to be configured and verified. I would keep the same stack for this project, while budgeting more time for those integration steps.
 
-TODO: Record the author's observations.
+## 2. What was the hardest obstacle, and how did I handle it?
 
-## Actions for next iteration
+The hardest obstacle was configuring AI workload extraction, especially the database connection and rate-limiting controls around the shared $5 daily budget. A provider call could not simply be enabled with an API key: the application first needed a shared hourly request count, then an atomic reservation against the daily limit, and a safe way to settle the reservation after the provider reported token usage. Those checks had to work across API requests rather than relying on process-local counters. When the budget database was unavailable, the intended behavior was to stop the provider call and return the manual-entry path.
 
-TODO: Add concrete follow-up actions.
+I handled this by separating extraction from cost calculation, adding a Postgres-backed rate limiter and budget ledger, and testing the service with mocked stores and provider responses. The extraction result is schema-validated and returned as an editable draft; it does not calculate costs. The code also caps the description and output size and has a provider request timeout. The tests exercise denial, invalid responses, timeout, and concurrent budget reservations. Those checks helped establish the application behavior, but they did not prove that a real Supabase connection, migration, role grant, or live OpenAI request worked. That distinction became a central lesson of the project: a carefully tested integration path still needs live verification before it can be called production-ready.
+
+## 3. What did I learn?
+
+I learned that finishing application code and passing local tests do not, by themselves, make an application production-ready. TokenWise has automated checks for its cost engine, API routes, structured extraction behavior, report privacy, lead handling, and frontend interactions. Those checks are valuable evidence about the code paths they exercise. They do not establish that the deployed service is healthy, that production environment variables are correct, or that Supabase, OpenAI, and Resend work together with the actual deployment configuration.
+
+The deployment verification made that difference concrete. The expected Render health endpoint returned HTTP 503 during the recorded check, and the Vercel hostname that was probed served an unrelated cryptocurrency dashboard. The repository also had no confirmed deployment record for TokenWise. Therefore, no live end-to-end flow could be claimed, even though local backend tests passed. Some external-service tests use mocks, which verify how the application handles success and failure responses but do not contact the real services. I also learned to make that boundary visible in the documentation: report automated test results separately from live integration results, and mark unavailable evidence as pending. I would now treat deployment and live integration verification as part of the project work itself rather than as a final confirmation after development.
+
+## 4. What would I improve next time?
+
+I would start deployment preparation earlier. In this project, deployment configuration and public URL checks came after substantial implementation. The attempted production checks revealed unresolved service ownership and URL issues, which blocked live verification of reports, AI extraction, email, and the database. Earlier preparation would have given me more time to establish a real staging target, configure environment variables and migrations, and catch routing or health-check problems while there was still time to address them.
+
+I would also improve the automated test workflow and reserve time for customer research. The backend suite provides useful coverage, but the frontend Vitest run encountered a Windows `spawn EPERM` failure before test discovery in the current verification session. I would investigate a repeatable test environment earlier and make sure frontend tests and the production build can be run reliably on the development machine and in CI. I would not treat a test count as a substitute for browser checks or service integration checks. Finally, I would schedule customer interviews as a distinct activity rather than assuming that product implementation alone answers whether the problem and workflow are useful. The repository does not contain completed customer interview evidence, so research remains a real next step rather than a result I can claim.
+
+## 5. What are my concrete next steps?
+
+First, complete the engineering documentation and ensure each claim matches either the repository or a recorded check. The README, architecture, build log, test record, pricing sources, model-tier rationale, and active extraction prompt have been reviewed; this retrospective records my own decision, obstacle, learning, improvement areas, and follow-up plan. Screenshots and a demo URL remain pending because none has been confirmed. Pricing and model listings also need a full registry refresh against current official sources before their values are presented as current.
+
+Next, verify a real deployment using confirmed Render and Vercel URLs. That work should include a healthy API response, frontend-to-API routing, database migrations and grants over TLS, controlled AI extraction, report create/read and privacy behavior, and an actual email delivery check if configured. I will record outcomes rather than infer them from source code or mocked tests. I also need to resolve the frontend test startup issue and run the production build in a working environment. After the technical checks, I plan to conduct genuine customer interviews, summarize only conversations that actually happen, and use those findings in the final submission. The final step is to review the evidence and clearly separate completed work from anything that remains unavailable or unverified.

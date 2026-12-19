@@ -1,5 +1,25 @@
 # Testing Strategy and Results
 
+## Test files and coverage map
+
+| File | Main coverage |
+| --- | --- |
+| `backend/tests/test_cost_engine.py` | Decimal cost math, validation, savings levers and quality/price gates. |
+| `backend/tests/test_health.py` | Health route. |
+| `backend/tests/test_models.py` | Catalogue shape and verification states. |
+| `backend/tests/test_intake.py` | Structured extraction, schema/catalogue matching, limits, fallbacks, rate limit and budget behavior with mocked provider/store. |
+| `backend/tests/test_reports.py` | Report validation, server-side recalculation, persistence/read behavior and database query safeguards. |
+| `backend/tests/test_public_reports.py` | Public report HTML/metadata, OG image, no-index errors, privacy, and legacy redirect. |
+| `backend/tests/test_leads.py` | Lead validation, idempotency, privacy, rate limit and mocked Resend/database outcomes. |
+| `backend/tests/test_user_journey.py` | Mocked API journey across catalogue, optimize, report, lead, email and public report. |
+| `frontend/src/features/optimizer/workload-form.test.ts` | Workload form validation and transformation. |
+| `frontend/src/lib/api.test.ts` | API client behavior. |
+| `frontend/src/App.test.tsx` | Route resolution and app-level behavior. |
+| `frontend/src/features/optimizer/OptimizerPage.test.tsx` | Optimizer interaction states. |
+| `frontend/src/features/optimizer/ResultsDashboard.test.tsx` | Results, report sharing, and dashboard rendering. |
+
+These are unit/component/API tests. Database, OpenAI, Resend, and deployment behavior is mocked or source-reviewed unless explicitly marked live below.
+
 ## Test strategy
 
 The backend has independent tests for route behavior, input validation, source-data safeguards, and deterministic cost-engine outcomes. Engine tests use the in-repository model registry and exact `Decimal` expectations; they make no provider or database calls.
@@ -140,7 +160,7 @@ Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check
 
 ### CI and local verification
 
-- Public GitHub Actions **CI run #5 passed** on commit `4eb1642c813be1dfc820f2ecb53fa62a78a9bfe6` on 2026-12-16: [run details](https://github.com/AzraTech-04/llm-cost-optimizer/actions/runs/49888754486). The run predates the current uncommitted deployment configuration and is not evidence that it passed CI.
+- Earlier project notes report that GitHub Actions **CI run #5 passed** on commit `4eb1642c813be1dfc820f2ecb53fa62a78a9bfe6` and give the run date as 2026-12-16: [run details](https://github.com/AzraTech-04/llm-cost-optimizer/actions/runs/49888754486). This audit could not independently open the run page (GitHub CLI is unavailable). Git records the commit as 2026-12-17 01:17 +05:30, which is 2026-12-16 UTC, so the noted date is timezone-compatible. The reported pass remains unconfirmed until the run record is accessible and does not cover current uncommitted documentation changes.
 - Local frontend checks on the current working tree: ESLint passed, TypeScript passed, Vitest passed (**33 tests**), and production Vite build passed.
 - Local backend checks on the current working tree: Ruff passed, mypy passed (**33 source files**), and pytest passed (**70 tests**).
 - No production data was created and no email was sent. No deployment was triggered because no valid target deployment or owned frontend domain could be established.
@@ -154,3 +174,28 @@ Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check
 
 
 - Day 4 secret-protection check: backend/.env and frontend/.env are ignored; no non-example .env files or credential/key paths are tracked; no secret-like VITE_* variable names were found in frontend source or its env example. Values were not read or printed.
+
+## Current working-tree verification (2026-12-20)
+
+Commands were run from the indicated directories on the current checkout:
+
+| Area | Command | Result |
+| --- | --- | --- |
+| Backend lint | `python -m ruff check .` (`backend/`) | PASS — “All checks passed!” |
+| Backend types | `python -m mypy app` (`backend/`) | PASS — no issues in 33 source files |
+| Backend tests | `python -m pytest` (`backend/`) | PASS — 70 passed in 3.12s |
+| Frontend lint | `npm run lint` (`frontend/`) | PASS — exit 0 |
+| Frontend types | `npm run typecheck` (`frontend/`) | PASS — exit 0 |
+| Frontend tests | `npm test` (`frontend/`) | BLOCKED before discovery — Vite/esbuild config startup failed with Windows `spawn EPERM`; 0 tests executed |
+| Frontend production build | `npm run build` (`frontend/`) | NOT RUN in this verification session; prior historical entries conflict, so no current pass is claimed |
+
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes to `main` only (no `pull_request` trigger), runs lint/typecheck/Vitest for frontend and Ruff/mypy/pytest for backend, and does not run `npm run build`. A documented GitHub Actions run passed on 2026-12-16, but it predates the current revision and is not current CI evidence.
+
+Screenshots, a confirmed live demo link, a demo video, deployed end-to-end verification, Lighthouse scores, live database/migration checks, live OpenAI extraction, and actual Resend delivery are **pending/unverified**. The 2026-12-18 endpoint observations above are the latest recorded deployment checks; the 2026-12-20 documentation audit did not repeat network deployment checks.
+
+## Day 5 closing audit (2026-12-20)
+
+- Git history contains six commits on four distinct dates: 2026-12-15, 2026-12-16, 2026-12-17, and 2026-12-18. The latest commit is `c6c4274` on 2026-12-18. No Day 5 commit exists. Local `main` is one commit ahead of `origin/main`, and engineering/entrepreneurial documentation edits are uncommitted; no commit was created or backdated for this audit.
+- `.github/workflows/ci.yml` runs on pushes to `main`; it has no `pull_request` trigger. It runs frontend lint, typecheck and Vitest, and backend Ruff, mypy and pytest. It does not run the production frontend build. The previous CI pass remains unverified as described above.
+- `backend/.env` is present locally and ignored; its contents were not read. `frontend/.env` is absent. Only `.env.example` files are tracked. Git history path names contain no non-example `.env`, key, PEM, PFX/P12, or credentials files. Searches of tracked Git history found zero matches for checked OpenAI, Resend, credentialed Postgres URL, AWS access-key, and private-key patterns. This scan does not establish the safety of uninspected local values or unscanned credential formats.
+- No screenshot or demo-video files are present in the workspace. Live deployment remains unverified; the 2026-12-18 checks found an HTTP 503 Render endpoint and an unrelated app at the probed Vercel hostname.

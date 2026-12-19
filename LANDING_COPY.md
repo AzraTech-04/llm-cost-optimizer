@@ -1,59 +1,58 @@
 # Landing Page Copy
 
-> Status: TokenWise landing page and workload optimizer preview. The user can submit workload inputs for deterministic backend estimates based on the source-attributed registry. Provider account connections, lead capture, sharing, and price-drop alert signup are not available.
+*Copy proposal for the existing TokenWise preview. Documentation only; application text and functionality are unchanged.*
 
 ## Hero
 
-**Eyebrow:** A clearer way to think about AI spend
-**Headline:** Spend less on LLMs. Build more.
-**Description:** Make model costs easier to understand, so your team can focus on building what matters.
-**Primary CTA:** Calculate My Savings
-**CTA destination:** `/optimizer` workload input form and results dashboard.
-**CTA context:** Cost estimate preview Â· Review source and assumption notes
-**Secondary link:** See how it works
+**Eyebrow:** A clearer view of LLM spend
 
-## Provider coverage
+**Headline (7 words):** Estimate LLM costs. Compare options with evidence.
 
-**Section label:** Planned provider coverage
-**Names shown:** OpenAI, Anthropic, Google (Gemini), Mistral, DeepSeek, Groq (hosting Llama models)
-**Qualification:** Catalogue model data is available; provider account integrations are not live.
+**Subheadline (19 words):** Enter workload volumes to estimate spend from a source-attributed model catalogue, then review supported savings assumptions before you act.
 
-## Benefits
+**Primary CTA:** Estimate my LLM costs
 
-- **See the whole picture:** Bring model usage into one clear view, so teams know what to look at next.
-- **Choose with context:** Give product and engineering teams a shared way to think about model tradeoffs.
-- **Build with confidence:** Make room for experimentation while keeping cost awareness in the conversation.
+**CTA destination:** `/optimizer`
 
-## How it works
+**CTA context:** Preview estimate; check source dates, pricing gaps, and assumptions before using it for a decision.
 
-Intro: The intended TokenWise workflow, as the product takes shape.
+**Secondary link:** See how the estimate works
 
-1. **Bring your usage:** Start with the model and token usage your team wants to understand.
-2. **Explore your options:** Review model choices and the tradeoffs that matter for your workload.
-3. **Build whatâ€™s next:** Use a clearer view of costs to guide your next product decision.
+## Social proof and trust
 
-Qualification: Product workflow in development.
+**Customer proof status: Pending.** There are no verified customer logos, testimonials, usage counts, or outcome studies available. Do not publish invented social proof. Until genuine evidence exists, use factual trust cues rather than implying customer adoption:
 
-## FAQ
+- Provider prices link to their listed source and registry review date.
+- Models with unavailable or unverified prices are flagged for manual review.
+- The backend recalculates saved reports; it does not trust client-submitted savings.
+- Provider accounts are not connected, and the separate Meterline 20% scenario is labeled an assumption.
 
-- **What is TokenWise?** TokenWise helps teams estimate LLM spend from workload inputs and source-attributed model pricing. Estimates flag missing price or quality evidence for review.
-- **Which providers can I connect today?** The catalogue currently covers OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq-hosted Llama models. TokenWise does not connect provider accounts.
-- **Can I calculate savings now?** Yes. Enter monthly workload volume to get a deterministic estimate from registry prices. Model routing is offered only when task quality evidence is verified; some savings scenarios are explicitly assumptions.
-- **Do I need to change my model provider?** The product direction is to help teams compare choices within their existing workflows. No provider switching or account connection is available in this preview.
+Replace this section only after obtaining permission and verifiable customer evidence.
 
-## Closing section
+## Five FAQs
 
-**Headline:** Build more. Spend thoughtfully.
-**Description:** TokenWise is taking shape. Explore the workflow weâ€™re building toward.
-**CTA:** Explore the workflow
+1. **What does TokenWise do?** Enter model, request-volume, and average-token assumptions to produce a deterministic workload estimate and show supported cost scenarios. It does not ingest provider bills or connect to provider accounts.
+2. **How accurate is the estimate?** It is arithmetic over your inputs and the model registry, not a forecast of an invoice. Provider prices and eligibility can change. The registry's full review is dated 2026-12-15 and a refresh is pending; verify current provider pricing before making a financial decision. Unsupported prices and quality claims are flagged rather than guessed.
+3. **What happens to my workload information?** Unsaved form drafts are kept in this browser. The API receives inputs when you calculate; plain-English descriptions are sent to the configured AI service only when you explicitly choose **Extract Workloads**. Saving creates a report that anyone with its public UUID link can view. Do not include secrets or sensitive workload text. Contact details are stored separately from report data.
+4. **Does TokenWise recommend a cheaper model?** Only when task-specific quality evidence and verified pricing are available. Quality tiers are currently unassigned, so model-routing recommendations may be absent. Review all assumptions before changing a production workload.
+5. **Is the Meterline 20% discount available or guaranteed?** No. It is a separate hypothetical scenario in this preview, excluded from provider-optimization savings. A request records interest; it does not promise a discount or schedule a call.
 
-## Footer
+## Provider coverage copy
 
-**Tagline:** Thoughtful AI spend starts with clarity.
-**Navigation:** Back to top
+**Section label:** Model catalogue coverage
 
-## Copy notes
+**Providers listed:** OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq-hosted Llama models.
 
-- The primary CTA opens the workload form; results come from the backend optimization API.
-- No testimonials, guaranteed savings claims, or provider account-connection claims are used.
-- The Meterline CTA and price-drop alert path are visibly marked pending; neither captures leads.
+**Qualification:** Catalogue coverage is not an account integration. Prices or model availability can require manual review.
+
+## Call to action and copy notes
+
+**Closing headline:** Make your LLM cost assumptions visible.
+
+**Closing description:** Compare workload scenarios, inspect sources, and decide what to verify next.
+
+**CTA:** Estimate a workload
+
+- Keep the CTA aligned with the current `/optimizer` form; do not promise savings before a supported calculation.
+- Do not describe Meterline as a live offer, provider integration, or booked consultation.
+- This copy proposal is not implemented in the application by Task 5.2.

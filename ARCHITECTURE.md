@@ -143,3 +143,28 @@ Unsupported or restricted combinations:
 - Quality benchmark results and task-tier assignments require matched evaluation evidence before routing can recommend a model.
 - Cache hit/lifetime/write cadence inputs, provider contract eligibility, deployment topology, authentication, and production API origin remain open.
 - Price data changes over time; registry source verification dates must be revisited before estimates are used operationally.
+
+## Cost, latency bounds, and 10,000 reports/day
+
+### Enforced bounds in the current implementation
+
+- AI extraction accepts at most 12,000 description characters and requests at most 2,048 output tokens by default. The configured client timeout is 15 seconds for the OpenAI HTTP request.
+- The shared Postgres ledger caps reserved plus spent extraction charges at **$5.00 USD per UTC date**; per-IP extraction defaults to 10 requests per hour. These are application limits, not a bound on hosting, database, email, or user workload costs. Unknown usage can leave a reservation held until the budget date rolls over.
+- Postgres connection establishment uses a 3-second timeout and TLS certificate verification. This is a connect timeout, not a total database-operation or end-to-end request deadline.
+- A saved report is calculated locally by the deterministic cost engine; it does not make an LLM request. The current engine has no reported performance benchmark or API latency SLA. Resend and the aggregate route latency have no end-to-end deadline established in this repository.
+
+Do not infer a guaranteed response time from the 15-second provider timeout. Sequential database checks/settlement, network delays, API hosting, and response handling add time; total latency has not been measured under load.
+
+### Capacity plan for 10,000 saved reports per day
+
+10,000 reports/day averages about **0.116 report writes/second** over 24 hours. That average is not a burst-capacity result. The application is stateless at the API tier, but each report create/read and related controls use PostgreSQL, and current database stores open connections per operation rather than maintaining a configured pool. No 10,000/day load test, database sizing exercise, or availability target has been completed, so this is a scaling plan rather than a capacity claim.
+
+Before promising that volume:
+
+1. Run a load test with a stated peak-to-average burst factor, realistic report reads/shares, lead traffic, and migrations; record p50/p95/p99 latency, errors, database CPU/connections, and storage growth.
+2. Add bounded async connection pooling with explicit pool sizes, queue timeouts, statement/transaction deadlines, and a total API deadline. Set aggregate pool capacity across all API replicas below the database's connection limit.
+3. Scale stateless FastAPI replicas horizontally behind the Render service/edge, with health checks and request/concurrency limits. Keep shared idempotency, budget, and rate-limit state in Postgres; do not rely on per-process memory.
+4. Confirm required indexes, cleanup/retention for reports and limiter rows, backup/restore, and the server database role's grants/RLS behavior at the target volume.
+5. Track API latency/error rate, DB saturation, daily budget reservations/spend, and provider timeouts. Reassess the plan from measured peaks rather than the daily average alone.
+
+The deterministic report path has no per-report LLM charge. The AI-intake path has the separate shared `$5/day` ceiling described above. Hosting, Postgres, email, and any future traffic-dependent services remain outside that cap.
