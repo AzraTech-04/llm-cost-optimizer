@@ -3,19 +3,19 @@
   "rewrites": [
     {
       "source": "/api/health",
-      "destination": "https://tokenwise-api.onrender.com/health"
+      "destination": "https://tokenwise-api-tvrk.onrender.com/health"
     },
     {
       "source": "/api/:path*",
-      "destination": "https://tokenwise-api.onrender.com/api/:path*"
+      "destination": "https://tokenwise-api-tvrk.onrender.com/api/:path*"
     },
     {
       "source": "/report/:path*",
-      "destination": "https://tokenwise-api.onrender.com/report/:path*"
+      "destination": "https://tokenwise-api-tvrk.onrender.com/report/:path*"
     },
     {
       "source": "/reports/:path*",
-      "destination": "https://tokenwise-api.onrender.com/reports/:path*"
+      "destination": "https://tokenwise-api-tvrk.onrender.com/reports/:path*"
     },
     {
       "source": "/(.*)",
