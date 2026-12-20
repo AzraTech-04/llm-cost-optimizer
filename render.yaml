@@ -14,6 +14,8 @@ services:
         value: /api
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_SSL_ROOT_CERT
+        sync: false
       - key: OPENAI_API_KEY
         sync: false
       - key: INTAKE_RATE_LIMIT_SECRET

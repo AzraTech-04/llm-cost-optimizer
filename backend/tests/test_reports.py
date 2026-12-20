@@ -9,6 +9,7 @@ from uuid import UUID
 
 import pytest
 from app.api.routes import reports as reports_route
+from app.core.config import settings
 from app.cost_engine.engine import optimize
 from app.main import app
 from app.schemas.optimization import OptimizeRequest
@@ -235,6 +236,27 @@ def test_report_store_uses_tls_and_parameterized_jsonb(monkeypatch: pytest.Monke
     assert "$1::jsonb" in seen["query"]
     assert "$2::jsonb" in seen["query"]
     assert "client-priced-model" not in seen["query"]
+
+
+def test_database_ssl_context_uses_explicit_ca_with_full_verification(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requested: dict[str, str] = {}
+    expected_context = ssl.create_default_context()
+
+    def create_default_context(*, cafile: str) -> ssl.SSLContext:
+        requested["cafile"] = cafile
+        return expected_context
+
+    monkeypatch.setattr(settings, "database_ssl_root_cert", "/etc/secrets/supabase-ca.crt")
+    monkeypatch.setattr(ssl, "create_default_context", create_default_context)
+
+    context = report_service.database_ssl_context()
+
+    assert context is expected_context
+    assert requested["cafile"] == "/etc/secrets/supabase-ca.crt"
+    assert context.check_hostname is True
+    assert context.verify_mode == ssl.CERT_REQUIRED
 
 
 def test_report_store_reads_and_validates_persisted_json(monkeypatch: pytest.MonkeyPatch) -> None:

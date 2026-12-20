@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     api_prefix: str = "/api"
     database_url: SecretStr | None = None
+    database_ssl_root_cert: str | None = None
     openai_api_key: SecretStr | None = None
     intake_rate_limit_secret: SecretStr | None = None
     intake_model: str = "gpt-6-luna"

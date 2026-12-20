@@ -8,6 +8,7 @@ import asyncpg  # type: ignore[import-untyped]
 
 from app.schemas.optimization import OptimizeResponse, WorkloadRequest
 from app.schemas.reports import ReportResponse
+from app.db import database_ssl_context
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +48,9 @@ class PostgresReportStore:
 
     async def _connect(self) -> asyncpg.Connection:
         try:
-            return await asyncpg.connect(self._database_url, ssl="verify-full", timeout=3.0)
+            return await asyncpg.connect(
+                self._database_url, ssl=database_ssl_context(), timeout=3.0
+            )
         except Exception as exc:
             if getattr(exc, "sqlstate", None) == "42501":
                 stage = "permissions"

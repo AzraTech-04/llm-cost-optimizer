@@ -4,6 +4,8 @@ from decimal import Decimal
 
 import asyncpg  # type: ignore[import-untyped]
 
+from app.db import database_ssl_context
+
 DAILY_LLM_BUDGET_USD = Decimal("5.00")
 
 
@@ -20,7 +22,9 @@ class PostgresIntakeBudgetStore:
         self._database_url = database_url
 
     async def _connect(self) -> asyncpg.Connection:
-        return await asyncpg.connect(self._database_url, ssl="verify-full", timeout=3.0)
+        return await asyncpg.connect(
+            self._database_url, ssl=database_ssl_context(), timeout=3.0
+        )
 
     async def allow_ip_request(self, ip_hash: str, limit: int) -> bool:
         connection = await self._connect()

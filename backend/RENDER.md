@@ -30,6 +30,7 @@ Set these in the Render service Environment page. Never commit actual values to 
 | `APP_ENV` | Required | `production` |
 | `API_PREFIX` | Required | `/api` |
 | `DATABASE_URL` | Required for reports, leads, shared rate limits, and budget | Supabase PostgreSQL URI for the server-only database role; keep TLS certificate verification enabled. Use the provider's supported connection endpoint and confirm Render network compatibility. |
+| `DATABASE_SSL_ROOT_CERT` | Required when the Supabase CA is not in the runtime trust store | Absolute path to the Supabase root CA certificate file. On Render, upload the CA as a Secret File and set this to its `/etc/secrets/<filename>` path. |
 | `OPENAI_API_KEY` | Required for AI intake | Server-side OpenAI key with appropriate project restrictions/limits |
 | `INTAKE_RATE_LIMIT_SECRET` | Required for AI intake | Long, independently generated random secret |
 | `INTAKE_RATE_LIMIT_PER_HOUR` | Optional | Defaults to `10`; set an intentional production value if it differs |
@@ -50,7 +51,7 @@ The app does not run migrations at startup. Before enabling report, lead, or AI-
 2. `backend/migrations/002_reports_and_leads.sql`
 3. `backend/migrations/003_lead_capture.sql`
 
-The scripts create/alter tables, enable RLS, and revoke table access from `PUBLIC`, `anon`, `authenticated`, and `service_role`. Consequently, applying the migrations alone does **not** make the runtime `DATABASE_URL` role able to use the tables. Before launch, provision a dedicated server login and explicitly grant only the operations and tables the API requires; account for RLS policies/ownership deliberately. Do not use the Supabase browser/anon key or assume `service_role` works. Verify report CRUD, lead inserts, hourly counters, and budget reservation/settlement with that exact role over verified TLS. The application connects with `ssl="verify-full"`.
+The scripts create/alter tables, enable RLS, and revoke table access from `PUBLIC`, `anon`, `authenticated`, and `service_role`. Consequently, applying the migrations alone does **not** make the runtime `DATABASE_URL` role able to use the tables. Before launch, provision a dedicated server login and explicitly grant only the operations and tables the API requires; account for RLS policies/ownership deliberately. Do not use the Supabase browser/anon key or assume `service_role` works. Verify report CRUD, lead inserts, hourly counters, and budget reservation/settlement with that exact role over verified TLS. The application connects with `ssl="verify-full"`; when `DATABASE_SSL_ROOT_CERT` is set it builds an SSL context from that CA file with certificate and hostname verification enabled. Supabase's CA file is available in the project's Database Settings under SSL Configuration. Add it to Render as a Secret File (for example, `supabase-root.crt`) and set `DATABASE_SSL_ROOT_CERT=/etc/secrets/supabase-root.crt`. Locally, set the variable in `backend/.env` to the downloaded file's absolute path.
 
 The shared daily LLM intake budget is enforced atomically in Postgres at `$5.00 USD` per UTC date. Intake also requires the shared Postgres hourly rate limiter. These controls fail closed when their database checks fail. Do not use an ephemeral in-memory replacement or run without the migrations and database access configured.
 
