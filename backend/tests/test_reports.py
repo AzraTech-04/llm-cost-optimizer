@@ -1,5 +1,6 @@
 import asyncio
 import json
+import ssl
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -269,6 +270,53 @@ def test_report_store_reads_and_validates_persisted_json(monkeypatch: pytest.Mon
     assert saved.id == REPORT_ID
     assert saved.workload_inputs[0].id == "report-workload"
     assert saved.calculated_results.monthly_current_cost_usd == Decimal("28.00")
+
+
+def test_report_store_logs_permission_failure_without_exception_message(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    class PermissionFailure(Exception):
+        sqlstate = "42501"
+
+    class Connection:
+        async def fetchrow(self, query: str, report_id: UUID) -> Any:
+            raise PermissionFailure("sensitive query detail")
+
+        async def close(self) -> None:
+            return None
+
+    async def connect(dsn: str, **kwargs: Any) -> Connection:
+        return Connection()
+
+    monkeypatch.setattr(report_service.asyncpg, "connect", connect)
+
+    with pytest.raises(PermissionFailure):
+        asyncio.run(report_service.PostgresReportStore("secret-dsn").get(REPORT_ID))
+
+    assert "stage=permissions" in caplog.text
+    assert "exception_type=PermissionFailure" in caplog.text
+    assert "sqlstate=42501" in caplog.text
+    assert "sensitive query detail" not in caplog.text
+    assert "secret-dsn" not in caplog.text
+
+
+def test_report_store_logs_tls_connection_failure_without_exception_message(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def connect(dsn: str, **kwargs: Any) -> Any:
+        assert kwargs["ssl"] == "verify-full"
+        raise ssl.SSLCertVerificationError("sensitive certificate detail")
+
+    monkeypatch.setattr(report_service.asyncpg, "connect", connect)
+
+    with pytest.raises(ssl.SSLCertVerificationError):
+        asyncio.run(report_service.PostgresReportStore("secret-dsn")._connect())
+
+    assert "stage=tls" in caplog.text
+    assert "exception_type=SSLCertVerificationError" in caplog.text
+    assert "sqlstate=none" in caplog.text
+    assert "sensitive certificate detail" not in caplog.text
+    assert "secret-dsn" not in caplog.text
 
 
 def test_intake_budget_store_keeps_verified_tls(monkeypatch: pytest.MonkeyPatch) -> None:
