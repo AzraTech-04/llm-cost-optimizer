@@ -76,7 +76,7 @@ function LeverChart({ contributions }: { contributions: LeverResult[] }) {
 
 function RecommendationTable({ workload }: { workload: WorkloadResult }) {
   if (!workload.recommendations.length) {
-    return <p className="recommendation-empty">No cheaper model meets a verified quality requirement for this task yet. {workload.manual_review.join(' ')}</p>
+    return <p className="recommendation-empty">No cheaper available model meets the selected provisional quality tier for this task. {workload.manual_review.join(' ')}</p>
   }
   return <div className="recommendation-table-wrap">
     <table className="recommendation-table">

@@ -1,6 +1,6 @@
 # Product Metrics
 
-*Measurement plan, not a report of existing traction. TokenWise has no confirmed production deployment or analytics instrumentation. Do not interpret targets below as actual business results.*
+*Measurement plan, not a report of existing traction. Production integrations were user-confirmed on 2026-12-20, but no analytics instrumentation or measured business results are documented. Do not interpret targets below as actual business results.*
 
 ## North Star
 
@@ -14,7 +14,7 @@
 
 ## Instrumentation and review
 
-No analytics instrumentation or verified production database is available yet. For an initial consent-based pilot, record the three metrics in a restricted manual spreadsheet using anonymous participant codes and weekly counts. When instrumentation is approved, emit only event name, UTC timestamp, environment, and a random session/report identifier for `estimate_started`, `report_created`, and the relevant lead intent. Do not send prompts, workload values, model choices, provider bills, email addresses, company names, IP addresses, or report contents to an analytics vendor. Keep raw operational records in their intended backend stores and publish only aggregate counts.
+No analytics instrumentation or measured event stream is documented. The user confirmed production Supabase report storage/retrieval, but this does not verify analytics events. For an initial consent-based pilot, record the three metrics in a restricted manual spreadsheet using anonymous participant codes and weekly counts. When instrumentation is approved, emit only event name, UTC timestamp, environment, and a random session/report identifier for `estimate_started`, `report_created`, and the relevant lead intent. Do not send prompts, workload values, model choices, provider bills, email addresses, company names, IP addresses, or report contents to an analytics vendor. Keep raw operational records in their intended backend stores and publish only aggregate counts.
 
 Review weekly during the first 30-day acquisition test. Record numerator, denominator, sample size, source, and date so that small samples are not mistaken for a stable conversion rate. The backend report store can supply saved-report counts only after deployment and database access have been verified; source code alone is not evidence of live events.
 

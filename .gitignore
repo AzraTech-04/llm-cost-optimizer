@@ -32,3 +32,6 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Large local demo export; use the hosted share link instead
+/TokenWise_Demo_Azra_Zarreen.mp4

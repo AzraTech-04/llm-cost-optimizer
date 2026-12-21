@@ -17,7 +17,7 @@ def test_model_catalogue_contains_six_providers_and_quality_review_status() -> N
         "deepseek",
         "groq",
     }
-    assert catalogue["quality_tiers_assigned"] is False
+    assert catalogue["quality_tiers_assigned"] is True
     for provider in catalogue["providers"]:
         for model in provider["models"]:
             assert set(model["quality_tiers"]) == {
@@ -29,7 +29,10 @@ def test_model_catalogue_contains_six_providers_and_quality_review_status() -> N
                 "agentic-multistep",
             }
             assert all(
-                assessment["status"] == "manual_review" and assessment["tier"] is None
+                assessment["status"] == "engineering_judgment"
+                and assessment["tier"] is not None
+                and assessment["score"] is None
+                and assessment["provider_evidence_url"]
                 for assessment in model["quality_tiers"].values()
             )
 
@@ -42,3 +45,4 @@ def test_unknown_or_sales_only_prices_are_not_reported_as_zero() -> None:
     assert groq_model["pricing"]["status"] == "manual_review"
     assert groq_model["pricing"]["input_usd_per_million"] is None
     assert groq_model["pricing"]["output_usd_per_million"] is None
+    assert groq_model["availability"] == "manual_review"

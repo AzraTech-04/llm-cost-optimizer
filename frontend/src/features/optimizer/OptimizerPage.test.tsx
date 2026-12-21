@@ -14,9 +14,9 @@ describe('optimizer workload form', () => {
     }
   })
 
-  it('explains the verified catalogue and leaves quality tiers unassigned', () => {
+  it('explains that routing tiers are provisional engineering judgments', () => {
     expect(markup).toContain('Source-attributed model catalogue')
-    expect(markup).toContain('Quality tiers remain unassigned')
+    expect(markup).toContain('Routing tiers are provisional engineering judgments')
     expect(markup).toContain('Loading source-attributed model catalogue')
   })
 

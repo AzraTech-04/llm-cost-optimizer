@@ -1,75 +1,96 @@
-# Build Log
-
-Daily entries use the same fields: hours worked, shipped, learned, blockers, and next plan. “Not recorded” means the source notes did not contain that information; no retrospective estimate has been added.
+# Build Log — TokenWise
 
 ## Day 1 — 2026-12-15
 
-**Hours worked:** Not recorded
+**Hours worked:** Under 3 hours
 
-**Shipped today:** Initialized the React + TypeScript + Vite + Tailwind frontend and FastAPI backend; added `/health` and verified frontend proxy communication. Added architecture documentation, ESLint, TypeScript checks, Vitest, Ruff, mypy, pytest health coverage, and GitHub Actions CI. Built the responsive landing page and `/optimizer` workload form with validation and localStorage persistence; kept model options provisional and omitted pricing/calculations. Recorded frontend checks passed, including 17 tests and production build.
+**Shipped today:** Started by understanding the assignment and planning how to build TokenWise. I decided to use React, TypeScript and Tailwind CSS for the frontend and Python with FastAPI for the backend. Set up the project structure, connected the frontend and backend, and configured GitHub Actions. Built the landing page and workload input form with validation and local storage so that users do not lose their entered data after refreshing the page. Ran the initial frontend checks, and all 17 tests passed along with the production build.
 
-**Learned:** Not recorded.
+**Learned:** Having a clear project structure from the beginning makes development easier. Breaking the project into smaller tasks also helps me focus on one feature at a time instead of trying to build everything together.
 
-**Stuck on:** Initial package downloads and esbuild launches were blocked by the sandbox; approved access resolved this.
+**Stuck on:** Faced some issues while installing dependencies and running esbuild because of environment restrictions. Resolved them after getting the required permissions.
 
-**Tomorrow:** Not recorded.
+**Tomorrow:** Work on the cost calculation engine, results dashboard, model pricing and AI-powered workload input.
+
+---
 
 ## Day 2 — 2026-12-16
 
 **Hours worked:** Under 2 hours
 
-**Shipped today:** Connected workload submission to `POST /api/v1/optimize`; added the results dashboard, model comparison, savings chart, assumptions, edit flow, and Meterline/price-alert request paths. Added the separate Meterline 20% scenario. Implemented structured workload extraction, catalogue matching, inferred-field markers, manual fallback, persistent Postgres rate limits and atomic `$5/day` budget reservations. Added TLS-protected report storage and server-side recalculation, public report retrieval, separate lead storage, lead rate limiting, and best-effort Resend report emails. Added canonical report URLs, server-rendered social metadata, a dynamic OG PNG endpoint, and sharing controls. Recorded Ruff, format check, mypy and 65 backend tests passed; frontend ESLint and TypeScript passed. Vitest/build could not start esbuild (`spawn EPERM`); the elevated retry did not run because the approval service reported insufficient disk space.
+**Shipped today:** Worked on the main functionality of TokenWise. Connected the workload form to the backend cost calculation API and built the results dashboard to display monthly costs, potential savings, model comparisons and charts. Added the separate Meterline discount calculation. Implemented AI-powered workload extraction with editable fields and a manual input option. Added rate limiting and a daily AI spending limit of $5. Also implemented report storage, lead capture, email delivery through Resend and public report sharing. Completed 65 backend tests successfully.
 
-**Learned:** The original notes say the work connected AI-based input processing, database integration, email services, and public sharing, with privacy and integration as the main challenges. They also record the lesson to test features as they are added.
+**Learned:** Connecting different services is more challenging than building individual features. I understood why AI-generated data needs to be validated before using it in calculations. I also learned the importance of testing each feature immediately after implementing it instead of leaving all testing until the end.
 
-**Stuck on:** Frontend Vitest and build were blocked by Windows esbuild `spawn EPERM`; the elevated retry did not run.
+**Stuck on:** Frontend tests and the production build failed because of an esbuild `spawn EPERM` error. Insufficient disk space also prevented another attempt at running the checks.
 
-**Tomorrow:** Test frontend/backend behavior, review security and UX, and prepare for deployment.
+**Tomorrow:** Review the completed features, improve security, test the application flow and fix any UI or functionality issues.
+
+---
 
 ## Day 3 — 2026-12-17
 
 **Hours worked:** Under 4 hours
 
-**Shipped today:** Completed MVP, security/privacy, and API-journey review for Tasks 3.1–3.3. Enforced the configured intake description limit and replaced client-supplied workload IDs with opaque labels on public report reads. Added prompt-injection, configured-limit, PII-masking, and mocked API-journey regression tests. Improved keyboard focus visibility, selected-text contrast, common action target height, and narrow-screen headline sizing. Recorded backend Ruff, format check, mypy, and 70 pytest tests passed; frontend lint and typecheck passed. Vitest/build remained blocked by Windows esbuild `spawn EPERM`.
+**Shipped today:** Focused mainly on testing, security and improving the user experience. Added input limits, improved privacy protection for public reports and tested how the application handles invalid inputs and prompt injection. Improved keyboard navigation, text contrast, button accessibility and responsiveness on smaller screens. Ran backend tests, linting and type checks. All 70 backend tests passed, and frontend linting and TypeScript checks were successful.
 
-**Learned:** The original notes record that testing, security, reliability, data privacy, and accessibility matter alongside implementation, and that mocked automated tests differ from live integration checks.
+**Learned:** Building a working feature is only one part of development. It is equally important to check how the application behaves when something goes wrong. I also understood the difference between testing with mocked services and testing actual integrations in a live environment.
 
-**Stuck on:** Frontend Vitest/build remained blocked; viewport/Lighthouse and live Supabase, OpenAI, and Resend checks were not completed.
+**Stuck on:** The esbuild error was still preventing frontend tests and production builds. Live integration testing and Lighthouse checks were also pending.
 
-**Tomorrow:** Deploy the backend on Render and frontend on Vercel, configure production environment values, and verify the live application.
+**Tomorrow:** Prepare the frontend and backend for deployment using Vercel and Render and configure the required environment variables.
+
+---
 
 ## Day 4 — 2026-12-18
 
 **Hours worked:** 1–2 hours
 
-**Shipped today:** Used GitHub Copilot to prepare Render and Vercel deployment configuration and dashboard instructions. This was deployment preparation only; a manual deployment was not completed. Checked the expected public URLs: Render returned HTTP 503, while `tokenwise.vercel.app` served an unrelated cryptocurrency dashboard. The public GitHub deployments list was empty. No production lead, email, or database writes were made, and no deployment was triggered. No frontend test/build result is attributed to this day because the earlier notes conflict about those results.
+**Shipped today:** Prepared the deployment configuration for the frontend and backend. Used GitHub Copilot to help configure Render and Vercel and understand the deployment process. Reviewed the environment variables and production settings required for the application. Tried checking the expected deployment URLs, but the backend returned a 503 error, and the expected frontend URL belonged to another application. The actual deployment was not completed today.
 
-**Learned:** Deployment preparation and configuration checks do not establish that an application has been deployed or that its live integrations work. The URL checks did not verify a working TokenWise deployment.
+**Learned:** I understood that running an application locally and deploying it are two different things. Even when the code works locally, incorrect environment variables, service configuration or deployment URLs can prevent it from working online.
 
-**Stuck on:** Actual deployment URLs were unconfirmed; the probed Render endpoint returned 503 and the Vercel hostname was unrelated. This blocked live integration and Lighthouse checks.
+**Stuck on:** Could not confirm the production URLs or complete the deployment. This also delayed live database, email and AI integration testing.
 
-**Tomorrow:** The original plan was to complete technical and entrepreneurial documentation, review customer feedback, and prepare the submission. Entrepreneurial documentation is outside this engineering-doc task.
+**Tomorrow:** Work on the remaining project documentation, review the assignment requirements and continue resolving deployment issues.
 
-## Day 5 — 2026-12-20
+---
 
-**Hours worked:** Not recorded; awaiting the author's actual total. No time estimate has been inferred.
+## Day 5 — 2026-12-19
 
-**Shipped today:** Audited the engineering and entrepreneurial documents against the stated assignment, checked word counts and internal consistency, and updated GTM, unit-economics assumptions, pending interview templates, landing-copy proposal, product metrics, and this closing audit. Verified Git dates/status, CI workflow scope, ignored local environment paths, tracked history paths, and credential-pattern scans without reading local environment values. The current-session checks recorded earlier today: backend Ruff and mypy passed, pytest passed 70 tests, frontend lint and typecheck passed; Vitest failed during esbuild startup with `spawn EPERM` before discovery, and frontend production build was not run.
+**Hours worked:** 1 hour
 
-**Learned:** Keep evidence and assumptions separate. The provider registry's last full review is dated 2026-12-15 and needs a fresh audit; the financial model is illustrative until actual costs, customer willingness-to-pay, and conversion data exist.
+**Shipped today:** Focused on the documentation and business side of TokenWise. Reviewed the architecture, pricing sources, testing documentation, go-to-market strategy, unit economics, landing page content and product metrics. Prepared questions and templates for customer interviews. Also checked the Git history, GitHub Actions configuration and whether sensitive environment files were excluded from the repository. Backend checks passed with 70 tests, along with frontend linting and type checking.
 
-**Stuck on:** Three customer interviews have not been conducted. There is no confirmed deployment URL, screenshot set, or demo video. Frontend Vitest startup remains blocked by `spawn EPERM`. The historical GitHub Actions pass is documented but could not be independently opened in this audit; the CLI is unavailable. Its recorded 2026-12-16 date is compatible with the referenced commit's 2026-12-16 UTC timestamp.
+**Learned:** While working on the business documents, I understood that building a product is not just about writing code. It is also important to understand who will use it, what problem it solves and whether people would actually find it useful. Financial estimates and assumptions need to be validated with real customer feedback.
 
-**Tomorrow:** Conduct genuine customer interviews, verify a real deployment and live integrations, refresh provider pricing/model data, resolve frontend test startup, and capture genuine screenshots/demo evidence. Do not begin another assignment task until this one is closed.
+**Stuck on:** Customer interviews, final deployment, screenshots and the demo video were still pending. The frontend testing issue was also unresolved.
 
-## Day 6 — 2026-12-20 (final audit; date confirmed by author)
+**Tomorrow:** Complete the deployment, verify the live application, resolve the remaining testing issues and prepare the final submission materials.
 
-**Hours worked:** Pending confirmation. The author has not confirmed the actual total; no estimate recorded.
+---
 
-**Shipped today:** Completed the final assignment compliance audit and diagnosed the Windows esbuild `spawn EPERM`: both installed esbuild executables run directly, but a minimal Node child-process test fails with `EPERM`. Added `npm run build` to the frontend GitHub Actions job and updated the test record with actual results and safe manual PowerShell commands. Backend Ruff, format check, mypy, and pytest passed (70 tests); frontend lint and typecheck passed; Vitest and Vite build remain blocked at child-process startup. Reviewed deployment URLs, Git history, CI, setup files, and secret paths without reading local environment values. No application code/features were changed, no security controls were bypassed, no deployment was triggered, and no commit was created.
+## Day 6 — 2026-12-20
 
-**Learned:** Passing backend checks and frontend lint/type checks do not prove a production release. Local frontend tests/build, current public URL verification, live integrations, and mobile Lighthouse remain separate evidence requirements.
+**Hours worked:** Under 2 hours
 
-**Stuck on:** Node cannot spawn child processes in this execution environment, so Vitest and the production build cannot run here; the exact enforcement layer is not exposed. Network requests to the repository and configured production URLs failed, so visibility/live health remain unverified. Lighthouse is unavailable because its CLI is not installed and there is no confirmed reachable TokenWise URL. Customer interviews and screenshot/demo evidence remain absent. Git history has five distinct commit dates. The log has six numbered entries; Day 5 and Day 6 both carry 2026-12-20, with the Day 6 date confirmed by the author. Day 5 hours/date confirmation is still pending.
+**Shipped today:** Completed the production deployment of TokenWise using Vercel for the frontend and Render for the backend. Configured Supabase and resolved a database connection issue related to SSL certificate verification. Successfully tested report generation, database storage, AI workload extraction, email delivery and public report sharing on the live application.
 
-**Tomorrow:** Run the listed PowerShell checks in a normal developer environment where Node child processes are permitted; confirm the hosted CI run after the workflow update; confirm Day 5 and Day 6 working-hour totals; conduct the three genuine interviews; verify deployment and Lighthouse; capture genuine screenshots and a demo video. No security controls are to be weakened.
+Reviewed model pricing and added provisional task-specific quality tiers to enable model downgrade and routing recommendations. Resolved the frontend testing issue by running the checks outside the restricted environment.
+
+The final verification included:
+
+- 74 backend tests passed.
+- 33 frontend tests passed.
+- Frontend production build completed successfully.
+- No npm vulnerabilities were reported.
+- Mobile Lighthouse performance scores were 91 for the landing page and 90 for the optimizer.
+- Both pages met the required accessibility and best practices scores.
+
+Also reviewed the project documentation and identified the remaining submission requirements.
+
+**Learned:** The database connection issue helped me understand how SSL certificates and secure database connections work in a production environment. I also learned that passing automated tests does not necessarily mean every feature will work after deployment. Testing the complete application with real services is important before considering a project ready for release.
+
+**Stuck on:** The database connection initially failed because of the SSL certificate configuration, but it was resolved. Customer interviews, screenshots and the demo video are still pending. Model quality recommendations are based on engineering judgment and provider information rather than independently measured benchmark results.
+
+**Tomorrow:** Complete the remaining submission materials, review all documentation, verify the latest production deployment, check GitHub Actions and submit the assignment.

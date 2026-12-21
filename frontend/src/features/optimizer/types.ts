@@ -13,7 +13,7 @@ export type TaskType =
 export type QualityPreference = 'frontier' | 'good-enough' | 'cheapest-that-works'
 
 export type ModelTier = 'flagship' | 'mid_tier' | 'smallest'
-export type VerificationStatus = 'verified' | 'manual_review' | 'unavailable' | 'unsupported'
+export type VerificationStatus = 'verified' | 'engineering_judgment' | 'manual_review' | 'unavailable' | 'unsupported'
 
 export interface FeatureEligibility {
   status: VerificationStatus
@@ -55,6 +55,7 @@ export interface QualityAssessment {
   score: number | null
   score_unit: string | null
   evaluation_notes: string
+  provider_evidence_url: string | null
 }
 
 export interface ModelRecord {

@@ -214,7 +214,7 @@ function OptimizerPage() {
               <span className="catalogue-notice-icon"><Icon name="info" size={18} /></span>
               <div>
               <strong>Source-attributed model catalogue</strong>
-                <p>Availability, prices and feature eligibility are dated in the registry. Items marked for manual review are not verified for estimation. Quality tiers remain unassigned.</p>
+                <p>Availability, prices and feature eligibility are dated in the registry. Items marked for manual review are not verified for estimation. Routing tiers are provisional engineering judgments, not benchmark scores.</p>
               </div>
             </div>
 
@@ -304,7 +304,7 @@ function OptimizerPage() {
                         )}
                       </FormField>
 
-                      <FormField id={`${workload.id}-model`} label={<>Model<InferredMarker workload={workload} field="model" /></>} error={errors.model} hint={provider ? 'Tier labels describe provider model positioning; quality tiers are not assigned.' : undefined}>
+                      <FormField id={`${workload.id}-model`} label={<>Model<InferredMarker workload={workload} field="model" /></>} error={errors.model} hint={provider ? 'Model tiers and task routing are provisional engineering judgments, not benchmark results.' : undefined}>
                         {({ describedBy, invalid }) => (
                           <select
                             id={`${workload.id}-model`}
@@ -319,7 +319,7 @@ function OptimizerPage() {
                             {(['flagship', 'mid_tier', 'smallest'] as const).map((tier) => (
                               <optgroup key={tier} label={modelTierLabels[tier]}>
                                 {provider?.models.filter((model) => model.tier === tier).map((model) => (
-                                  <option key={model.id} value={model.id}>{model.name}{model.availability === 'manual_review' ? ' · review needed' : ''}</option>
+                                  <option key={model.id} value={model.id} disabled={model.availability === 'unavailable'}>{model.name}{model.availability === 'manual_review' ? ' · review needed' : model.availability === 'unavailable' ? ' · retired' : ''}</option>
                                 ))}
                               </optgroup>
                             ))}

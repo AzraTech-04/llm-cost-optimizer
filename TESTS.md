@@ -1,5 +1,11 @@
 # Testing Strategy and Results
 
+## Current status (2026-12-20)
+
+Production frontend: [https://llm-cost-optimizer-roan.vercel.app](https://llm-cost-optimizer-roan.vercel.app). Production API: [https://tokenwise-api-tvrk.onrender.com](https://tokenwise-api-tvrk.onrender.com). The user confirmed production Supabase report save/read, live OpenAI extraction, Resend test email delivery with a working report link, and public report URL/access/sharing/Open Graph behavior. The user also confirmed the dedicated Supabase runtime role, RLS, and verified TLS. These production checks are user-confirmed, not independently repeated by local tests.
+
+Latest local checks: 74 backend tests and 33 frontend tests passed; frontend lint, typecheck, and production build passed; npm audit reported zero vulnerabilities. User-supplied Mobile Lighthouse scores dated 2026-12-20: Landing 91/95/100/91 and Optimizer 90/96/100/91 (Performance/Accessibility/Best Practices/SEO). Three interview writeups and five historical screenshots are present. Screenshot refresh and independent demo-link access/content verification remain pending. Dated sections below are historical snapshots; later results here and in Task 5.3.5 supersede older pending or blocked statements.
+
 ## Test files and coverage map
 
 | File | Main coverage |
@@ -82,11 +88,11 @@ Current run from the repository checkout:
 | Feature | Result | Evidence / gap |
 | --- | --- | --- |
 | Workload inputs, validation, persistence | PASS | Multi-workload form, integer/percentage and catalogue validation; localStorage persistence with invalid-data fallback. Persistence is browser-local until a report is saved. |
-| Model catalogue, pricing, quality tiers | PASS | Six-provider registry, source URLs and review states; unverified/missing prices are excluded. Quality assessments remain unassigned, so quality-based routing is intentionally unavailable. Pricing freshness/accuracy is not live-verified in this audit. |
+| Model catalogue, pricing, quality tiers | PASS | Six-provider registry, source URLs and review states; unverified/missing prices are excluded. At the time of this historical audit, quality assessments were unassigned and pricing freshness had not been reviewed. See the 2026-12-20 remediation and evidence limits below. |
 | AI extraction, schema validation, manual fallback | PASS (automated only) | Structured OpenAI JSON request, Pydantic validation, timeout/missing-key/invalid-output tests and editable manual entry. No live provider call. |
 | Cost engine, optimization, double-counting | PASS (with disclosed assumptions) | Decimal calculations, verified-price gating, batch only on eligible share, commitment only on remaining share, caching withheld without assumptions. Commitment discount is an explicit unverified 20% assumption. |
 | Results dashboard, recommendations, savings chart | BLOCKED (build) | Dashboard, recommendation rendering and chart source are present with frontend tests, but Vitest and production bundle could not run because of `spawn EPERM`; browser visual behavior is unverified. |
-| Supabase connectivity, migrations, lead capture, email | BLOCKED (live integration) | Three SQL migrations and Postgres stores, TLS, lead capture, and Resend sender are implemented; automated tests use mocked/fake integrations. No live DB/migrations/email was verified. Environment files exist locally, but this audit did not inspect their values. |
+| Supabase connectivity, migrations, lead capture, email | BLOCKED (live integration) | Three SQL migrations and Postgres stores, TLS, lead capture, and Resend sender are implemented; automated tests use mocked/fake integrations. This historical audit did not verify a live DB/migrations/email; the user later confirmed successful production flows on 2026-12-20 below. |
 | Public reports, privacy, OG images, social sharing | PASS (automated only) | Server-rendered report metadata, dynamic OG PNG, no-index unavailable reports, report output excludes contact fields; frontend share controls tested in source but Vitest blocked. Live crawler/social preview not checked. |
 
 ### Prioritized fixes / blockers
@@ -94,7 +100,7 @@ Current run from the repository checkout:
 1. Unblock Windows esbuild child-process startup, then rerun Vitest and the production build; neither frontend suite nor bundle has a current result.
 2. Apply migrations to a configured Supabase/Postgres instance and verify create/read/report/lead flows over TLS.
 3. Perform a controlled live OpenAI extraction and Resend delivery check with valid deployment configuration; do not use secrets in logs.
-4. Independently refresh/review model prices, eligibility, and quality evidence before presenting recommendations as production-verified. Quality tiers are currently unassigned and 20% commitment savings are assumptions.
+4. Independently refresh/review model prices, eligibility, and quality evidence before presenting recommendations as production-verified. At the time, quality tiers were unassigned; the 20% commitment savings remain an explicit assumption.
 5. Verify report URLs and OG previews against deployed app URL using external social crawlers.
 
 Day 2 closing audit (2026-12-16): repeated backend Ruff check, Ruff format check, mypy, and pytest; all passed (65 tests). Frontend ESLint and TypeScript passed. Vitest and production build again failed before test/build execution because esbuild child-process startup returned `spawn EPERM`; the frontend test suite and production bundle therefore remain unverified. A repository scan found no live credential patterns; its only credential-shaped match is a synthetic URL in a test. The database URL in `backend/.env.example` is now blank, `.env` files are ignored, and `.env.example` files remain tracked intentionally.
@@ -192,7 +198,7 @@ Commands were run from the indicated directories on the current checkout:
 
 The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs on pushes to `main` only (no `pull_request` trigger). The frontend build step was added in Task 5.3.2; the earlier GitHub Actions run predates that change and is not current CI evidence.
 
-Screenshots, a confirmed live demo link, a demo video, deployed end-to-end verification, Lighthouse scores, live database/migration checks, live OpenAI extraction, and actual Resend delivery are **pending/unverified**. During the 2026-12-20 final audit, requests to the configured GitHub, Render, and Vercel URLs failed with a local `WebException`, so no current HTTP response was obtained. The latest recorded endpoint response data remains the 2026-12-18 check above.
+Historical note from that earlier audit: screenshots and a demo video were absent, and its HTTP probes failed locally. The user later confirmed successful production Supabase, OpenAI, Resend, public sharing, and Mobile Lighthouse checks on 2026-12-20; see Task 5.3.5 below.
 
 ## Day 5 closing audit (2026-12-20)
 
@@ -200,7 +206,7 @@ Screenshots, a confirmed live demo link, a demo video, deployed end-to-end verif
 - `.github/workflows/ci.yml` runs on pushes to `main`; it has no `pull_request` trigger. It runs frontend lint, typecheck and Vitest, and backend Ruff, mypy and pytest. It does not run the production frontend build. The previous CI pass remains unverified as described above.
 - Setup check: `npm ci --dry-run --ignore-scripts --no-audit --no-fund` passed against the checked-in frontend lockfile. `python -m pip check` passed under Python 3.10.11. The local frontend runtime was Node 24.18.0/npm 11.16.0; CI requests Node 20. Backend requirements use version ranges and there is no Python lockfile, so this was not a clean-environment reproducibility proof. No environment values were included in this check.
 - `backend/.env` is present locally and ignored; its contents were not read. `frontend/.env` is absent. Only `.env.example` files are tracked. Git history path names contain no non-example `.env`, key, PEM, PFX/P12, or credentials files. Searches of tracked Git history found zero matches for checked OpenAI, Resend, credentialed Postgres URL, AWS access-key, and private-key patterns. This scan does not establish the safety of uninspected local values or unscanned credential formats.
-- No screenshot or demo-video files are present in the workspace. Live deployment remains unverified; the 2026-12-18 checks found an HTTP 503 Render endpoint and an unrelated app at the probed Vercel hostname.
+- No screenshot or demo-video files are present in the workspace. The 2026-12-18 endpoint findings were historical and have since been superseded by the user-confirmed production checks recorded in Task 5.3.5.
 
 ## Task 5.3.2 — Windows esbuild `spawn EPERM` diagnosis
 
@@ -242,5 +248,119 @@ npm run typecheck
 npm test
 npm run build
 ```
-
 Record each actual exit code/output in this file. If Node still cannot spawn either child process in that normal terminal, ask the device administrator to diagnose the applicable application-control policy; do not weaken or bypass it.
+
+## Task 5.3.5 final quality verification (2026-12-20)
+
+### Production Lighthouse results
+
+The user supplied these production Lighthouse scores and confirmed Mobile device mode for both audits. Audits were dated 2026-12-20.
+
+| Page | URL | Device mode | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Landing | https://llm-cost-optimizer-roan.vercel.app/ | Mobile | 91 | 95 | 100 | 91 |
+| Optimizer | https://llm-cost-optimizer-roan.vercel.app/optimizer | Mobile | 90 | 96 | 100 | 91 |
+
+The scores exceed the documented mobile minimums of Performance 85, Accessibility 90, and Best Practices 90. Lighthouse version and capture metadata were not provided; these scores are user-supplied and were not independently rerun in this workspace.
+
+### User-confirmed production integrations
+
+The user personally confirmed all four production checks passed on 2026-12-20:
+
+| Integration | Confirmed production check |
+| --- | --- |
+| Supabase | Report generation, database storage, and report retrieval. |
+| OpenAI | Live AI workload extraction and structured field population. |
+| Resend | Lead submission, test email delivery, and working report link. |
+| Public sharing | Unique public report URL, unauthenticated access, sharing links, and Open Graph metadata. |
+
+These are user-confirmed production checks, not results independently reproduced by the local test run below.
+
+### Automated verification
+
+| Check | Actual result |
+| --- | --- |
+| Backend `python -m ruff check .` | PASS |
+| Backend `python -m ruff format --check .` | PASS - 42 files formatted |
+| Backend `python -m mypy app` | PASS - 33 source files |
+| Backend `python -m pytest` | PASS - 74 tests |
+| Frontend `npm run lint` | PASS |
+| Frontend `npm run typecheck` | PASS |
+| Frontend `npm test` | PASS - 5 files, 33 tests |
+| Frontend `npm run build` | PASS - Vite production build, 656 modules transformed |
+| Frontend `npm audit --audit-level=moderate` | PASS - 0 vulnerabilities; no dependency change needed |
+
+### Quality-tier evidence and limits
+
+Frontend test and build commands first failed in the sandbox with Windows Node `spawn EPERM` while starting esbuild. An authorized retry outside the sandbox passed both commands; this was an execution-environment restriction, not an application test failure.
+
+### Remaining limitations
+
+- Task tiers are explicitly provisional provider-position engineering judgments, not benchmark results. Candidate recommendations do not prove equivalent quality; users must evaluate candidates on their own workloads before switching production traffic.
+- Groq-hosted Llama availability and pricing remain account/contract dependent and are excluded from recommendations pending confirmation.
+- Some newly listed provider models are not yet represented in the selected registry. Review scope and pricing caveats are documented in `MODEL_TIERS.md` and `PRICING_SOURCES.md`.
+- The supplied screenshots show the older UI/catalogue state, including the former “quality tiers unassigned” message; refresh at least three images against the current deployment before submission. The supplied Google Drive demo link could not be accessed in this environment, so its contents and sharing permission remain unverified.
+- Public Vercel and Render URLs could not be fetched from this audit environment. Static rewrite/configuration checks passed; production integrations remain user-confirmed rather than independently re-probed here.
+- Lighthouse scores and production integration checks are user-confirmed, not independently reproduced in this local run; Lighthouse version/capture metadata was not supplied.
+- No remaining automated test, lint, typecheck, build, or npm audit blocker was found.
+
+## Task 5.3.8 final release audit (2026-12-21)
+
+### Latest automated checks
+
+| Check | Result |
+| --- | --- |
+| Backend pytest | PASS - 74 tests |
+| Backend Ruff, Ruff format, mypy | PASS - 42 formatted files; mypy clean on 33 source files |
+| Frontend lint and typecheck | PASS |
+| Frontend Vitest | PASS - 5 files, 33 tests, Vitest 4.1.12 |
+| Frontend production build | PASS - Vite transformed 656 modules |
+| Frontend npm audit | PASS - zero vulnerabilities |
+
+The latest npm audit found six moderate/critical findings in the old Vitest 2.x test dependency tree. The frontend test runner was upgraded to patched Vitest 4.1.12 and `package-lock.json` regenerated. The full frontend checks and audit then passed; the CI Node 20 line is supported by this Vitest release. Python dependency vulnerability scanning is BLOCKED because `pip-audit` is not installed; it was not installed during this audit.
+
+### Repository and security checks
+
+- Only `.env.example` files are tracked. Secret-pattern matches were confined to backend test fixtures; no matching runtime-source credential was found. Local `.env` contents were not read.
+- The 410 MB local demo MP4 was removed from the Git index, ignored by `.gitignore`, and left on disk. No committed history blob exceeds 100 MiB.
+- API request schemas reject extra fields and constrain sizes/ranges. Intake and leads have persistent per-IP limits; AI spend is reserved atomically against the `$5.00 USD` per-UTC-day cap. Database controls fail closed.
+- Report and lead data use RLS-protected tables and separate access paths. The user confirmed the dedicated Supabase runtime role and verified TLS. Public reports expose workload/result data through UUID URLs but not lead/contact fields; this behavior is covered by tests and was user-confirmed in production.
+- No permissive CORS middleware is enabled; browser API/report traffic uses the same-origin Vercel rewrites. The Vercel health, API, public report, legacy route, and SPA rewrites match the configured Render backend.
+
+### Remaining release limitations
+
+- Five screenshots exist and three are linked above, but they show the prior UI/catalogue state rather than the current provisional-tier routing state. Capture at least three current screenshots and crop unrelated browser tabs.
+- The Google Drive demo URL is present, but its access/content could not be verified from this environment. The 410 MB local MP4 is ignored and has no Git LFS filter.
+- Python dependency CVE scanning was not completed. Run `pip-audit` in an approved network-enabled environment before treating dependency security review as complete.
+- Groq model availability/pricing remains account-dependent, model quality tiers remain provisional engineering judgments, and customer interview notes remain qualitative rather than independently verified.
+
+## Task 5.3.9 final testing and release review (2026-12-21)
+
+### Final automated checks
+
+| Check | Actual result |
+| --- | --- |
+| Backend `python -m pytest` | PASS - 74 tests |
+| Backend `python -m ruff check .` | PASS |
+| Backend `python -m ruff format --check .` | PASS - 42 files |
+| Backend `python -m mypy app` | PASS - 33 source files |
+| Frontend `npm run lint` | PASS |
+| Frontend `npm run typecheck` | PASS |
+| Frontend `npm test` | PASS - 5 files, 33 tests, Vitest 4.1.12 |
+| Frontend `npm run build` | PASS - Vite transformed 656 modules |
+| Frontend `npm audit --audit-level=moderate` | PASS - zero vulnerabilities |
+| Backend `pip-audit -r backend/requirements-dev.txt` | BLOCKED - pip-audit's dependency collector failed while trying to upgrade pip, wheel, and setuptools in its temporary environment; no vulnerability result was produced. Requirements use version ranges, so `--no-deps` cannot provide a valid audit. |
+
+The pip-audit tool was installed in a separate temporary virtual environment and invoked against `backend/requirements-dev.txt`. The scan did not complete. This leaves Python dependency vulnerability status unverified.
+
+### README and repository checks
+
+- All three screenshot paths embedded in `README.md` resolve to files under `docs/`. The files are present but show the older UI/catalogue state; refresh them before submission. The README's Drive demo URL is present, but this environment could not access it, so link permissions and video contents remain unverified.
+- The demo MP4 path is ignored by `.gitignore` and is not tracked or staged. The file itself is absent from the current workspace, so its local preservation cannot be confirmed in this final check.
+- `git diff --check` passed. Review of `git status` shows the existing staged and unstaged work across documentation, backend/frontend implementation, tests, screenshots, and dependencies. No commit or push was performed.
+- Only backend and frontend `.env.example` files are tracked. Secret-pattern scanning found matches only in backend test fixtures; local `backend/.env` contents were not read. No secret was printed.
+- Static Vercel rewrite, Render configuration, same-origin API proxy, and public report route checks remain as documented above. Live production endpoints were not independently fetched in this environment; production integrations and Mobile Lighthouse results remain user-confirmed.
+
+### Release status
+
+Automated application checks pass, and no MP4 is staged. Release readiness remains PARTIAL: Python dependency auditing did not complete, the demo link could not be verified, the screenshots need refreshing, and the MP4 is absent from this workspace. Resolve or explicitly accept these submission items before release.

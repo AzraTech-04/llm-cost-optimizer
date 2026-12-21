@@ -1,16 +1,16 @@
 # Go-to-Market Plan
 
-*Status: hypothesis and execution plan, not evidence of customers or results. TokenWise has no confirmed production URL, completed customer interviews, or paid marketing history in the repository.*
+*Status: hypotheses only, not measured results. Three user-provided interview writeups are in CUSTOMER_CONVERSATIONS.md. Production evidence is in README.md and TESTS.md.*
 
 ## Target customers and buying triggers
 
 The initial ICP hypothesis is a small or midsize software company already using multiple LLM models in a customer-facing product or internal workflow. Likely users are engineering leads, AI platform/ML engineers, technical founders, and finance/FinOps partners; the buyer is usually a CTO, VP Engineering, or founder who owns both model choices and a growing API bill. Prioritize teams that can describe request volume and average input/output tokens, since those are the current calculator inputs. This segment is a hypothesis to validate, not a research finding.
 
-Buying triggers to test: a rising or hard-to-explain provider invoice; a launch that increases request volume; a model/provider price change; a request to reduce inference spend without an unacceptable quality drop; or finance/procurement asking for a forecast before approving an AI feature. TokenWise currently estimates from user-entered workloads and a source-attributed registry. It does not connect provider accounts, ingest invoices, or make quality-backed routing recommendations while quality evidence is unassigned.
+Buying triggers to test: a rising or hard-to-explain provider invoice; a launch that increases request volume; a model/provider price change; a request to reduce inference spend without an unacceptable quality drop; or finance/procurement asking for a forecast before approving an AI feature. TokenWise estimates user-entered workloads from a source-attributed registry. It does not connect provider accounts or ingest invoices. It offers routing recommendations using provisional engineering-judgment tiers, not benchmark-validated quality evidence.
 
 ## Search intent and communities
 
-High-intent searches to address with useful, source-linked pages are “LLM API cost calculator,” “estimate GPT/Claude API cost,” “LLM token cost per month,” “compare LLM API pricing,” and “reduce LLM inference costs without changing quality.” A current pricing snapshot is due for refresh, so avoid publishing claims that imply every stored price is current until that audit is complete. Create educational pages that explain the input assumptions and link directly to provider pricing sources.
+High-intent searches to address with useful, source-linked pages are “LLM API cost calculator,” “estimate GPT/Claude API cost,” “LLM token cost per month,” “compare LLM API pricing,” and “reduce LLM inference costs without changing quality.” The selected registry and its review date are documented in `PRICING_SOURCES.md`; avoid implying every provider model or account-specific price is represented. Create educational pages that explain the input assumptions and link directly to provider pricing sources.
 
 Potential channels are the [MLOps Community](https://mlops.community/) practitioner network and Hacker News for a useful **Show HN** after deployment. Disclose affiliation and contribute before sharing. Hacker News asks members not to use it mainly for promotion or solicit votes/comments ([guidelines](https://news.ycombinator.com/newsguidelines.html)). Follow current rules; no audience or partnership is confirmed.
 
@@ -23,7 +23,7 @@ Define one user as a distinct, invited person who completes at least one workloa
 - **Week 3 — 30 users:** share a technical build/evaluation note and a no-pressure demo with engineering founders and AI platform leads through direct outreach and referrals.
 - **Week 4 — 30 users:** repeat the channel with the best completed-estimate rate; request introductions from willing participants. Maintain a private, consent-based roster to avoid double counting. No paid ads, bought lists, or fabricated testimonials.
 
-The 100-user goal should be reset if the deployment or pricing review is still blocked; the current preview has no verified live URL.
+The 100-user goal should be reset if deployment or pricing review becomes blocked. Production URLs are listed in `README.md`; the goal remains prospective and does not imply a measured user count.
 
 ## Meterline channel and week-one measures
 

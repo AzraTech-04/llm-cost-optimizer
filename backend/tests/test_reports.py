@@ -81,9 +81,9 @@ def test_create_report_recalculates_and_persists_server_results(store: FakeRepor
     assert response.status_code == 201
     body = response.json()
     assert body["id"] == str(REPORT_ID)
-    assert body["pricing_catalogue_version"] == "2026-12-15"
+    assert body["pricing_catalogue_version"] == "2026-12-20"
     assert body["calculated_results"]["monthly_current_cost_usd"] == "28.00"
-    assert store.results.monthly_savings_usd == Decimal("5.60")
+    assert store.results.monthly_savings_usd == Decimal("27.64")
     assert len(store.inputs) == 1
     assert store.inputs[0].id == "workload-1"
     assert store.results.workloads[0].workload_id == "workload-1"
@@ -203,7 +203,7 @@ def test_report_store_uses_tls_and_parameterized_jsonb(monkeypatch: pytest.Monke
     returned_row = {
         "id": REPORT_ID,
         "created_at": CREATED_AT,
-        "pricing_catalogue_version": "2026-12-15",
+        "pricing_catalogue_version": "2026-12-20",
         "workload_inputs": json.dumps(payload()["workloads"]),
         "calculated_results": result.model_dump_json(),
     }
@@ -227,11 +227,11 @@ def test_report_store_uses_tls_and_parameterized_jsonb(monkeypatch: pytest.Monke
 
     saved = asyncio.run(
         report_service.PostgresReportStore("postgresql://server-only").create(
-            request.workloads, result, "2026-12-15"
+            request.workloads, result, "2026-12-20"
         )
     )
 
-    assert saved.calculated_results.monthly_savings_usd == Decimal("5.60")
+    assert saved.calculated_results.monthly_savings_usd == Decimal("27.64")
     assert seen["connect_options"]["ssl"] == "verify-full"
     assert "$1::jsonb" in seen["query"]
     assert "$2::jsonb" in seen["query"]

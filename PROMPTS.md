@@ -33,7 +33,7 @@ The API limits input descriptions to **12,000 characters**, extracted workloads 
 
 ## Provider and model configuration
 
-The backend uses OpenAI Chat Completions Structured Outputs with the configured `INTAKE_MODEL` (default `gpt-6-luna`). The model must exist in the verified registry and have verified input/output token prices. The registry snapshot was checked against [official OpenAI API pricing](https://developers.openai.com/api/docs/pricing) on 2026-12-15; the source page was revisited on 2026-12-20 and the code's stored rates have not yet been reconciled against its current tiers. See [PRICING_SOURCES.md](PRICING_SOURCES.md). Structured response format follows the [OpenAI Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
+The backend uses OpenAI Chat Completions Structured Outputs with the configured `INTAKE_MODEL` (default `gpt-6-luna`). The model must exist in the registry and have verified input/output token prices. Selected registry prices were reviewed against [official OpenAI API pricing](https://developers.openai.com/api/docs/pricing) on 2026-12-20. Long-context rates above the implemented threshold are not represented and those requests are rejected. See [PRICING_SOURCES.md](PRICING_SOURCES.md). Structured response format follows the [OpenAI Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
 
 `OPENAI_API_KEY` and the Supabase/Postgres `DATABASE_URL` are backend-only settings in `backend/.env`. The frontend has no provider key. `.env.example` contains placeholders only.
 

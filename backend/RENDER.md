@@ -1,6 +1,6 @@
 # Deploy the TokenWise API to Render
 
-This configuration deploys only the FastAPI backend. It does not build or deploy the frontend. The current API and report pages assume a same-origin edge/proxy arrangement for browser calls and public report URLs; plan the public routing before production launch.
+This configuration deploys only the FastAPI backend; Vercel deploys the frontend separately. Production frontend: `https://llm-cost-optimizer-roan.vercel.app`. Production API: `https://tokenwise-api-tvrk.onrender.com`. Vercel rewrites browser API and report requests to Render so the browser uses same-origin paths.
 
 ## Render service settings
 
@@ -15,7 +15,7 @@ Create a Blueprint from the repository root and select `render.yaml`, or create 
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health Check Path | `/health` |
-| Plan | Starter or larger; avoid a sleeping instance for production API traffic |
+| Plan | `render.yaml` declares `free`; confirm the desired uptime/billing plan in Render |
 
 `backend/.python-version` selects Python 3.10, matching the project's declared type-check target and minimum runtime. Render supplies `PORT` (normally 10000); the start command binds Uvicorn to that port and to all interfaces. Dependencies are in `backend/requirements.txt`; test and lint tools are intentionally in `requirements-dev.txt`, not production requirements.
 
@@ -57,13 +57,13 @@ The shared daily LLM intake budget is enforced atomically in Postgres at `$5.00 
 
 ## Network routing, CORS, and public URLs
 
-The FastAPI app intentionally has no permissive CORS middleware. Serve the browser frontend and API from the same public origin, or add a narrowly scoped origin allowlist at the trusted edge after defining the production frontend origin. The frontend is not part of this deployment task. For public reports, route `/report/*`, `/reports/*`, and `/api/*` to this API; serve frontend static assets from the same HTTPS origin. Set `PUBLIC_APP_URL` to that origin. Configure a trusted proxy to preserve client IPs correctly; the API does not trust arbitrary forwarded headers for rate limiting.
+The FastAPI app has no permissive CORS middleware. The current browser uses same-origin Vercel rewrites for `/api/*`, `/report/*`, and `/reports/*`, so a broad CORS allowlist is not required. The explicit Vercel health rewrite maps `/api/health` to backend `/health`; the final rewrite preserves SPA routing. Set Render `PUBLIC_APP_URL` to `https://llm-cost-optimizer-roan.vercel.app`. Rate limiting uses the request peer IP; the API does not trust arbitrary forwarded headers.
 
-## Pre-launch blockers to clear
+## Production verification and remaining checks
 
-- The checked-in local environment file currently has `LEAD_RATE_LIMIT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `PUBLIC_APP_URL` empty. This status check did not display their values. Configure these in Render for lead throttling, email, and canonical links.
-- Migrations have not been verified against a live database, and their revocations mean the runtime database role needs explicit least-privilege access plus a deliberate RLS strategy.
-- No production public site origin is available yet. The frontend is intentionally not deployed in this task; set `PUBLIC_APP_URL` and establish same-origin routing when that site is ready.
-- Confirm the selected Supabase endpoint is reachable from Render and accepted by the driver's full certificate verification before launch.
+- The user confirmed production report storage/retrieval with a dedicated Supabase runtime login, RLS, and verified TLS; live OpenAI extraction; Resend test email delivery with a working report link; and public report sharing. These are user-confirmed production checks, not independently repeated by this local audit.
+- `render.yaml` declares the service's environment variable names. Dashboard secret values are not stored in this repository; do not put them in `.env.example`, `render.yaml`, or `VITE_*` variables.
+- Keep rate-limit secrets distinct and maintain the atomic `$5.00 USD` daily AI budget. Keep Resend delivery best-effort; a database-stored lead remains stored if email fails.
+- The selected provider model catalogue and prices have documented scope limits; review `MODEL_TIERS.md` and `PRICING_SOURCES.md` before relying on recommendations or estimates.
 
-Automated tests can verify application behavior and migration text but cannot prove live Supabase grants, TLS connectivity, provider credentials, or Resend delivery. Perform those checks in a staging environment before production traffic.
+The latest local regression, lint, typecheck, and frontend build results are recorded in `TESTS.md`. Python dependency vulnerability scanning remains unverified because `pip-audit` is not installed in this environment.

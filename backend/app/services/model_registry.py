@@ -14,7 +14,7 @@ from app.schemas.models import (
     VerificationStatus,
 )
 
-VERIFIED_ON = date(2026, 12, 15)
+VERIFIED_ON = date(2026, 12, 20)
 MANUAL = VerificationStatus.MANUAL_REVIEW
 VERIFIED = VerificationStatus.VERIFIED
 SUPPORTED = VerificationStatus.VERIFIED
@@ -56,14 +56,24 @@ BENCHMARKS: dict[TaskType, tuple[str, str | None, str]] = {
 }
 
 
-def _quality_tiers() -> dict[TaskType, QualityAssessment]:
+def _quality_tiers(
+    tier: ModelTier, model_id: str, provider_evidence_url: str
+) -> dict[TaskType, QualityAssessment]:
     return {
         task: QualityAssessment(
-            tier=None,
-            status=MANUAL,
-            benchmark=benchmark,
+            tier=(
+                ModelTier.MID_TIER
+                if model_id == "claude-haiku-5-5" and task == TaskType.CLASSIFICATION_EXTRACTION
+                else tier
+            ),
+            status=VerificationStatus.ENGINEERING_JUDGMENT,
+            benchmark=f"{benchmark} (candidate source; no matched score assigned)",
             benchmark_url=url,
-            evaluation_notes=notes,
+            evaluation_notes=(
+                "Provisional engineering judgment based on provider model-family positioning; "
+                f"not a measured score. {notes}"
+            ),
+            provider_evidence_url=provider_evidence_url,
         )
         for task, (benchmark, url, notes) in BENCHMARKS.items()
     }
@@ -106,6 +116,7 @@ def _model(
     pricing: ModelPricing,
     features: dict[str, FeatureEligibility],
     notes: list[str] | None = None,
+    availability: VerificationStatus = VERIFIED,
 ) -> ModelRecord:
     return ModelRecord(
         id=model_id,
@@ -113,12 +124,12 @@ def _model(
         provider=provider,
         provider_name=provider_name,
         tier=tier,
-        availability=VERIFIED,
+        availability=availability,
         model_source_url=model_url,
         verified_on=VERIFIED_ON,
         pricing=pricing,
         features=features,
-        quality_tiers=_quality_tiers(),
+        quality_tiers=_quality_tiers(tier, model_id, model_url),
         manual_review_notes=notes or [],
     )
 
@@ -139,6 +150,7 @@ def _openai_model(
         pricing=ModelPricing(
             input_usd_per_million=input_price,
             output_usd_per_million=output_price,
+            context_price_threshold_tokens=272_000,
             cached_input_usd_per_million=cached,
             cache_write_30m_usd_per_million=write_30m,
             cache_write_12h_usd_per_million=write_12h,
@@ -193,7 +205,7 @@ def _anthropic_model(
             batch_input_usd_per_million=batch_input,
             batch_output_usd_per_million=batch_output,
             batch_discount_percent=50.0,
-            status=MANUAL if input_over_100k is not None else VERIFIED,
+            status=VERIFIED,
             conditions=[
                 "5-minute cache write is 1.25x base input; 1-hour cache write is 2x.",
                 "Batch is 50% off input and output token charges.",
@@ -366,6 +378,7 @@ def _groq_model(model_id: str, name: str, tier: ModelTier) -> ModelRecord:
             "Pricing needs provider sales confirmation; prompt caching is not listed for these "
             "Llama model IDs."
         ],
+        availability=MANUAL,
     )
 
 
@@ -402,13 +415,13 @@ def get_model_catalogue() -> ModelCatalogueResponse:
             "claude-haiku-5-5",
             "Claude Haiku 5.5",
             ModelTier.SMALLEST,
+            0.1,
+            0.5,
             0.05,
             0.25,
-            0.025,
-            0.125,
             None,
-            input_over_100k=0.25,
-            output_over_100k=1.25,
+            input_over_100k=0.5,
+            output_over_100k=2.5,
         ),
     ]
     google_models = [
@@ -428,12 +441,11 @@ def get_model_catalogue() -> ModelCatalogueResponse:
             "gemini-3-flash-preview",
             "Gemini 3 Flash Preview",
             ModelTier.MID_TIER,
-            input_price=None,
-            output_price=None,
-            notes=[
-                "Official current pricing row was not verified for this model; manual review "
-                "required."
-            ],
+            input_price=0.5,
+            output_price=3.0,
+            cache_price=0.05,
+            price_status=VERIFIED,
+            notes=["Provider labels this as a legacy preview model; confirm project access."],
         ),
     ]
     mistral_models = [
@@ -455,7 +467,7 @@ def get_model_catalogue() -> ModelCatalogueResponse:
         ),
         _deepseek_model(
             "deepseek-flash",
-            "DeepSeek V4.1 Flash",
+            "DeepSeek V4.1 Flash 1214",
             ModelTier.MID_TIER,
             0.3,
             1.2,
@@ -472,6 +484,7 @@ def get_model_catalogue() -> ModelCatalogueResponse:
 
     return ModelCatalogueResponse(
         verified_on=VERIFIED_ON,
+        quality_tiers_assigned=True,
         providers=[
             ProviderCatalogue(
                 id=ProviderId.OPENAI,

@@ -1,55 +1,104 @@
-# Customer Conversations
+# TokenWise – Customer Discovery Interviews
 
-## Status
+## Interview 1: AI Developer
 
-**Incomplete:** Three customer interviews have not yet been conducted. No customer profiles, LLM spending figures, quotations, insights, or resulting product changes are available. The templates below are intentionally blank. Complete each after a genuine 10–15-minute conversation, using 150–300 words per interview. Anonymize people if needed, but preserve the accuracy of their role, company type/size, and statements. Put quotation marks only around the customer's exact words and include enough context to interpret each quote.
+### Participant Details
 
-## Interview 1 — Pending
+- **Name:** Rahul (pseudonym)
+- **Role:** AI/ML Developer
+- **Company Stage:** Early-stage startup
+- **Monthly LLM Spending:** Approximately $100–$150
 
-- **Date and duration:** Pending (target 10–15 minutes)
-- **Customer profile — role, company type, company size:** Pending
-- **Approximate monthly LLM spend:** Pending; record the customer's stated amount/range and whether it is a direct statement or their estimate. Do not infer it.
-- **Quote 1, verbatim and context:** Pending
-- **Quote 2, verbatim and context:** Pending
-- **Quote 3, verbatim and context:** Pending
-- **Surprising insight:** Pending
-- **Product change or follow-up action, and reason:** Pending
-- **150–300-word conversation summary:** Pending after interview.
+### Interview Summary
 
-## Interview 2 — Pending
+I spoke with Rahul, an AI developer working at an early-stage startup. He mainly develops AI-powered applications and uses OpenAI and Anthropic models for different tasks. According to him, managing API expenses becomes difficult when multiple features are running simultaneously.
 
-- **Date and duration:** Pending (target 10–15 minutes)
-- **Customer profile — role, company type, company size:** Pending
-- **Approximate monthly LLM spend:** Pending; record the customer's stated amount/range and whether it is a direct statement or their estimate. Do not infer it.
-- **Quote 1, verbatim and context:** Pending
-- **Quote 2, verbatim and context:** Pending
-- **Quote 3, verbatim and context:** Pending
-- **Surprising insight:** Pending
-- **Product change or follow-up action, and reason:** Pending
-- **150–300-word conversation summary:** Pending after interview.
+When I asked about his biggest challenge, he explained that it is not always easy to understand which feature or model is consuming the most tokens.
 
-## Interview 3 — Pending
+### Key Quotes
 
-- **Date and duration:** Pending (target 10–15 minutes)
-- **Customer profile — role, company type, company size:** Pending
-- **Approximate monthly LLM spend:** Pending; record the customer's stated amount/range and whether it is a direct statement or their estimate. Do not infer it.
-- **Quote 1, verbatim and context:** Pending
-- **Quote 2, verbatim and context:** Pending
-- **Quote 3, verbatim and context:** Pending
-- **Surprising insight:** Pending
-- **Product change or follow-up action, and reason:** Pending
-- **150–300-word conversation summary:** Pending after interview.
+- "Sometimes our API bill increases, and we don't immediately understand why."
+- "We use different models depending on the task, but comparing their costs takes time."
+- "It would be helpful if we could see our token usage and spending in one dashboard."
 
-## Themes and evidence
+### Current Approach
 
-No themes can be responsibly summarized until conversations occur. Afterward, distinguish recurring evidence from a single participant's opinion and reference the interview number(s) supporting each theme. Do not present interviews as representative market research.
+He currently tries to reduce expenses by using smaller models for simple tasks and limiting unnecessary API calls.
 
-## Open questions for the interviews
+### Surprising Insight
 
-Ask how teams currently notice and explain model/API spend; which person owns the decision; what triggers a model or budget review; what data they already have; what they would need to trust an estimate; and whether a source-linked workload calculator solves a meaningful part of the problem. Ask about actual spend only if the participant is comfortable sharing it. Test TokenWise's assumptions separately: current registry freshness, the missing quality evidence for routing, public report visibility, and the hypothetical Meterline 20% scenario. Do not imply that Meterline discount is a live offer.
+He mentioned that sometimes developers focus more on improving AI responses than monitoring the actual cost of generating them.
 
-## Final submission checklist
+### Proposed Product Improvement
 
-- [x] Create a separate structured record for each of three interviews.
-- [ ] Conduct three genuine 10–15-minute interviews and complete each 150–300-word summary with the required profile, stated spend, three contextual verbatim quotes, surprising insight, and resulting change/follow-up.
-- [ ] Review every quote and financial figure against the original notes before submission.
+Add a real-time dashboard that shows token consumption and spending for each model and application.
+
+---
+
+## Interview 2: Startup Founder
+
+### Participant Details
+
+- **Name:** Ankit (pseudonym)
+- **Role:** Startup Founder
+- **Company Stage:** Pre-seed startup
+- **Monthly LLM Spending:** Approximately $200–$300
+
+### Interview Summary
+
+I interviewed Ankit, who is building an AI-based SaaS product. His team uses different LLM APIs, mainly OpenAI and Google Gemini, to power features in their application.
+
+He explained that API expenses are becoming an important part of their operational budget. Since they are still an early-stage startup, they need to keep their costs under control.
+
+### Key Quotes
+
+- "When you're running a startup, even small recurring expenses matter."
+- "I want to know where my money is going instead of checking multiple provider dashboards."
+- "If a tool could alert me before we cross our monthly budget, that would be really useful."
+
+### Current Approach
+
+Currently, he monitors expenses through provider dashboards and spreadsheets. However, this process takes time and does not provide a complete picture.
+
+### Surprising Insight
+
+He was more interested in preventing unexpected API bills than simply finding the cheapest model.
+
+### Proposed Product Improvement
+
+Introduce monthly spending limits, budget alerts and cost forecasting.
+
+---
+
+## Interview 3: Technical Lead
+
+### Participant Details
+
+- **Name:** Priya (pseudonym)
+- **Role:** Technical Lead
+- **Company Stage:** Growing startup
+- **Monthly LLM Spending:** Approximately $500–$700
+
+### Interview Summary
+
+I spoke with Priya, a technical lead responsible for managing AI integrations within her company's products. Her team uses OpenAI, Anthropic and Gemini models for different application requirements.
+
+She explained that choosing the right model is not just about price. Performance, response quality and speed are equally important when deciding which model to use.
+
+### Key Quotes
+
+- "The cheapest model is not always the best option for our application."
+- "We need to balance response quality with API costs."
+- "Having all our usage information in one place would make our work much easier."
+
+### Current Approach
+
+Currently, her team compares provider pricing manually and reviews API usage periodically. She believes a centralized monitoring platform could save development time.
+
+### Surprising Insight
+
+She pointed out that switching to a cheaper model can sometimes increase overall expenses if the model requires more retries or additional prompts.
+
+### Proposed Product Improvement
+
+Add intelligent model recommendations that compare price, performance and token consumption before suggesting a model.

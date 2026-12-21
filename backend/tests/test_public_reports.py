@@ -41,7 +41,7 @@ def create_report() -> ReportResponse:
     return ReportResponse(
         id=REPORT_ID,
         created_at=CREATED_AT,
-        pricing_catalogue_version="2026-12-15",
+        pricing_catalogue_version="2026-12-20",
         workload_inputs=request.workloads,
         calculated_results=optimize(request),
     )
@@ -77,9 +77,9 @@ def test_public_report_returns_server_rendered_absolute_social_metadata(
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     body = response.text
-    assert "<title>TokenWise report: $5.60 potential monthly savings</title>" in body
+    assert "<title>TokenWise report: $27.64 potential monthly savings</title>" in body
     assert (
-        '<meta property="og:title" content="TokenWise report: $5.60 potential monthly savings">'
+        '<meta property="og:title" content="TokenWise report: $27.64 potential monthly savings">'
         in body
     )
     assert '<meta name="twitter:card" content="summary_large_image">' in body

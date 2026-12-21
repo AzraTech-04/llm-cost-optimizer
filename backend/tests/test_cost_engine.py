@@ -1,9 +1,10 @@
 from decimal import Decimal
 
 import pytest
+from app.cost_engine import engine as cost_engine
 from app.cost_engine.engine import CostEngineInputError, optimize
 from app.main import app
-from app.schemas.optimization import OptimizeRequest
+from app.schemas.optimization import ModelRecommendation, OptimizeRequest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -37,28 +38,49 @@ def test_calculates_baseline_monthly_cost_from_input_and_output_tokens() -> None
 def test_applies_explicit_twenty_percent_commitment_assumption() -> None:
     result = optimize(make_request())
 
-    assert result.monthly_savings_usd == Decimal("5.60")
-    assert result.annual_savings_usd == Decimal("67.20")
+    assert result.monthly_savings_usd == Decimal("27.64")
+    assert result.annual_savings_usd == Decimal("331.68")
     assert result.workloads[0].levers[-1].status == "assumption_applied"
 
 
 def test_meterline_additional_discount_is_reported_separately_from_engine_savings() -> None:
     result = optimize(make_request())
 
-    assert result.monthly_savings_usd == Decimal("5.60")
-    assert result.meterline_monthly_additional_savings_usd == Decimal("4.48")
-    assert result.monthly_cost_after_meterline_discount_usd == Decimal("17.92")
-    assert result.meterline_annual_additional_savings_usd == Decimal("53.76")
+    assert result.monthly_savings_usd == Decimal("27.64")
+    assert result.meterline_monthly_additional_savings_usd == Decimal("0.07")
+    assert result.monthly_cost_after_meterline_discount_usd == Decimal("0.29")
+    assert result.meterline_annual_additional_savings_usd == Decimal("0.86")
 
 
-def test_batch_and_commitment_savings_apply_to_disjoint_request_shares() -> None:
+def test_routing_batch_and_commitment_apply_without_double_counting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def recommend_terra(workload, current, models):
+        return [
+            ModelRecommendation(
+                provider="openai",
+                model="gpt-6.1-terra",
+                model_name="GPT-6.1 Terra",
+                tier="mid_tier",
+                estimated_monthly_cost_usd=Decimal("3.50"),
+                monthly_savings_usd=Decimal("24.50"),
+                input_price_usd_per_million=Decimal("1"),
+                output_price_usd_per_million=Decimal("5"),
+                quality_evidence="Provisional engineering judgment",
+                tradeoffs=[],
+            )
+        ]
+
+    monkeypatch.setattr(cost_engine, "_eligible_recommendations", recommend_terra)
     result = optimize(make_request(batch_eligible_requests_percent="50"))
-    levers = {item.name: item.monthly_savings_usd for item in result.workloads[0].levers}
+    workload = result.workloads[0]
+    levers = {item.name: item.monthly_savings_usd for item in workload.levers}
 
-    assert levers["batch"] == Decimal("7.00")
-    assert levers["committed_capacity"] == Decimal("2.80")
-    assert result.monthly_optimized_cost_usd == Decimal("18.20")
-    assert result.monthly_savings_usd == sum(levers.values())
+    assert levers["downgrade_routing"] == Decimal("24.50")
+    assert levers["batch"] == Decimal("0.88")
+    assert levers["committed_capacity"] == Decimal("0.35")
+    assert workload.optimized_monthly_cost_usd == Decimal("2.28")
+    assert workload.monthly_savings_usd == sum(levers.values())
 
 
 def test_caching_does_not_claim_savings_without_hit_and_lifetime_inputs() -> None:
@@ -83,12 +105,21 @@ def test_batch_discount_is_not_assumed_without_verified_batch_rate() -> None:
     assert batch.status == "unsupported"
 
 
-def test_unverified_quality_evidence_produces_no_downgrade_or_routing_candidates() -> None:
+def test_provisional_quality_tiers_enable_top_three_routing_candidates() -> None:
     workload = optimize(make_request()).workloads[0]
 
-    assert workload.recommendations == []
-    assert workload.levers[0].monthly_savings_usd == Decimal("0.00")
-    assert workload.manual_review
+    assert len(workload.recommendations) == 3
+    assert [model.estimated_monthly_cost_usd for model in workload.recommendations] == sorted(
+        model.estimated_monthly_cost_usd for model in workload.recommendations
+    )
+    assert all(model.monthly_savings_usd > 0 for model in workload.recommendations)
+    assert workload.levers[0].monthly_savings_usd > Decimal("0.00")
+    assert any("provisional engineering judgments" in item for item in workload.manual_review)
+
+
+def test_groq_model_with_account_dependent_availability_is_rejected() -> None:
+    with pytest.raises(CostEngineInputError, match="Availability.*not verified"):
+        optimize(make_request(provider="groq", model="llama-3.3-70b-versatile"))
 
 
 def test_zero_volume_produces_zero_cost_and_zero_savings() -> None:
@@ -99,9 +130,16 @@ def test_zero_volume_produces_zero_cost_and_zero_savings() -> None:
     assert result.monthly_savings_usd == Decimal("0.00")
 
 
-def test_rejects_catalogue_model_with_unverified_conditional_pricing() -> None:
-    with pytest.raises(CostEngineInputError, match="not verified"):
-        optimize(make_request(provider="anthropic", model="claude-haiku-5-5"))
+def test_uses_published_haiku_long_context_rate() -> None:
+    result = optimize(
+        make_request(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            average_input_tokens=100_001,
+        )
+    )
+
+    assert result.monthly_current_cost_usd == Decimal("51.25")
 
 
 def test_rejects_unknown_model_instead_of_guessing_its_price() -> None:

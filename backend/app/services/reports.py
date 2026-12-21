@@ -6,9 +6,9 @@ from uuid import UUID
 
 import asyncpg  # type: ignore[import-untyped]
 
+from app.db import database_ssl_context
 from app.schemas.optimization import OptimizeResponse, WorkloadRequest
 from app.schemas.reports import ReportResponse
-from app.db import database_ssl_context
 
 logger = logging.getLogger(__name__)
 
@@ -111,9 +111,9 @@ class PostgresReportStore:
                 )
                 raise
             if row is None:
-                exc = RuntimeError("Report insert returned no record.")
-                _log_storage_failure("query", exc)
-                raise exc
+                error = RuntimeError("Report insert returned no record.")
+                _log_storage_failure("query", error)
+                raise error
             try:
                 return self._report(row)
             except Exception as exc:

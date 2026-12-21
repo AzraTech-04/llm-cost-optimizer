@@ -46,6 +46,8 @@ def _find_model(provider: ProviderId, model_id: str) -> ModelRecord:
     )
     if match is None:
         raise CostEngineInputError(f"Unknown model '{model_id}' for provider '{provider.value}'.")
+    if match.availability != VerificationStatus.VERIFIED:
+        raise CostEngineInputError(f"Availability for {match.name} is not verified.")
     return match
 
 
@@ -113,7 +115,14 @@ def _batch_savings(workload: WorkloadRequest, model: ModelRecord) -> tuple[Decim
 
 
 def _quality_allowed(assessment: QualityAssessment, preference: str) -> bool:
-    if assessment.status != VerificationStatus.VERIFIED or assessment.tier is None:
+    if (
+        assessment.status
+        not in {
+            VerificationStatus.VERIFIED,
+            VerificationStatus.ENGINEERING_JUDGMENT,
+        }
+        or assessment.tier is None
+    ):
         return False
     allowed = {
         "frontier": {ModelTier.FLAGSHIP},
@@ -137,6 +146,8 @@ def _eligible_recommendations(
             or assessment.tier is None
             or not _quality_allowed(assessment, workload.quality_preference.value)
         ):
+            continue
+        if model.availability != VerificationStatus.VERIFIED:
             continue
         if model.pricing.status != VerificationStatus.VERIFIED:
             continue
@@ -174,8 +185,7 @@ def _workload_result(workload: WorkloadRequest, models: list[ModelRecord]) -> Wo
     current_cost = _token_cost(workload, current_model)
     recommendations = _eligible_recommendations(workload, current_model, models)
 
-    # Routing is applied first. In the current registry, quality evidence is
-    # unassigned, so this branch remains inactive until evidence is verified.
+    # Routing runs before batch and commitment discounts, on disjoint traffic shares.
     routed_model = current_model
     route_saving = ZERO
     if recommendations:
@@ -209,9 +219,14 @@ def _workload_result(workload: WorkloadRequest, models: list[ModelRecord]) -> Wo
 
     quality = current_model.quality_tiers.get(workload.task_type)
     review = []
-    if quality is None or quality.status != VerificationStatus.VERIFIED:
+    if quality is None or quality.tier is None:
         review.append(
             "Task-specific quality evidence is unverified; no downgrade or routing model qualifies."
+        )
+    elif quality.status == VerificationStatus.ENGINEERING_JUDGMENT:
+        review.append(
+            "Routing tiers are provisional engineering judgments based on provider descriptions, "
+            "not matched benchmark evaluations. Validate with workload-specific tests."
         )
 
     levers = [

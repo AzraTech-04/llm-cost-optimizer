@@ -32,9 +32,9 @@ Replace this section only after obtaining permission and verifiable customer evi
 ## Five FAQs
 
 1. **What does TokenWise do?** Enter model, request-volume, and average-token assumptions to produce a deterministic workload estimate and show supported cost scenarios. It does not ingest provider bills or connect to provider accounts.
-2. **How accurate is the estimate?** It is arithmetic over your inputs and the model registry, not a forecast of an invoice. Provider prices and eligibility can change. The registry's full review is dated 2026-12-15 and a refresh is pending; verify current provider pricing before making a financial decision. Unsupported prices and quality claims are flagged rather than guessed.
+2. **How accurate is the estimate?** It is arithmetic over your inputs and the model registry, not a forecast of an invoice. Selected prices and evidence were reviewed on 2026-12-20; provider prices and eligibility can change. The registry does not include every model or account-specific price. Unsupported prices are flagged rather than guessed.
 3. **What happens to my workload information?** Unsaved form drafts are kept in this browser. The API receives inputs when you calculate; plain-English descriptions are sent to the configured AI service only when you explicitly choose **Extract Workloads**. Saving creates a report that anyone with its public UUID link can view. Do not include secrets or sensitive workload text. Contact details are stored separately from report data.
-4. **Does TokenWise recommend a cheaper model?** Only when task-specific quality evidence and verified pricing are available. Quality tiers are currently unassigned, so model-routing recommendations may be absent. Review all assumptions before changing a production workload.
+4. **Does TokenWise recommend a cheaper model?** It can show cheaper candidates using provisional task-specific engineering-judgment tiers and verified prices. These are not benchmark results or a guarantee of equivalent quality; evaluate alternatives on your workload before changing production traffic.
 5. **Is the Meterline 20% discount available or guaranteed?** No. It is a separate hypothetical scenario in this preview, excluded from provider-optimization savings. A request records interest; it does not promise a discount or schedule a call.
 
 ## Provider coverage copy

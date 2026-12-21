@@ -30,6 +30,7 @@ class TaskType(str, Enum):
 
 class VerificationStatus(str, Enum):
     VERIFIED = "verified"
+    ENGINEERING_JUDGMENT = "engineering_judgment"
     MANUAL_REVIEW = "manual_review"
     UNAVAILABLE = "unavailable"
     UNSUPPORTED = "unsupported"
@@ -75,6 +76,7 @@ class QualityAssessment(BaseModel):
     score: float | None = None
     score_unit: str | None = None
     evaluation_notes: str
+    provider_evidence_url: str | None = None
 
 
 class ModelRecord(BaseModel):

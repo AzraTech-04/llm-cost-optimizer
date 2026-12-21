@@ -88,7 +88,7 @@ flowchart LR
 1. The browser posts validated workload inputs to `POST /api/v1/reports`; it cannot submit calculated results. The FastAPI endpoint invokes the deterministic cost engine using the backend catalogue, then stores the inputs, computed output, and catalogue verification date.
 2. The report store uses parameterized SQL over `asyncpg` with TLS `verify-full`. `GET /api/v1/reports/{id}` reads only the report row and returns no lead data. UUIDs are used for report identifiers.
 3. The results view shows the saved report identifier and catalogue version. Its canonical `/report/{uuid}` route reloads report data through the GET endpoint; legacy `/reports/{uuid}` URLs redirect.
-4. `reports` and `leads` are separate tables. Row Level Security is enabled with no policies, and Supabase `anon`, `authenticated`, and `service_role` API roles are revoked from reports, leads, and intake-control tables. Only the server's database-owner connection can access them. Backend credentials remain server-only.
+4. `reports` and `leads` are separate tables. Row Level Security is enabled with no client policies, and Supabase `anon`, `authenticated`, and `service_role` API roles are revoked from reports, leads, and intake-control tables. The backend connects with a dedicated `tokenwise_runtime` login granted only the required table operations. TLS uses certificate and hostname verification (`verify-full`). Backend credentials remain server-only. The user confirmed production report storage and retrieval on 2026-12-20.
 5. Apply `001_intake_budget.sql` before `002_reports_and_leads.sql`; the latter also enables RLS on the existing intake budget and rate-limit tables. The existing budget store retains atomic UPSERT reservations and hourly counters over the same TLS-only connection.
 
 ## Public report and social metadata flow
@@ -96,7 +96,7 @@ flowchart LR
 1. The canonical public route is `/report/{uuid}`. FastAPI reads the saved report and returns initial HTML containing absolute canonical, Open Graph, and Twitter Card metadata generated from `PUBLIC_APP_URL`; social crawlers do not need to execute React to obtain report-specific title, description, or image URL.
 2. React hydrates the same page and uses the public report API to display saved workload inputs, model comparisons, result, assumptions, and savings. The page offers Copy Link, LinkedIn, and X share links. The legacy `/reports/{uuid}` path redirects to the canonical singular path.
 3. `/api/v1/reports/{uuid}/og.png` retrieves the public report and generates a 1200×630 PNG using only TokenWise branding and aggregate savings values. It is generated with Python's standard library and cached for one day. No workload text, contact detail, email, or company value is included in page metadata or the generated graphic.
-4. Invalid and missing UUIDs return a no-index 404 shell; storage/configuration failures return a no-index 503 shell. Production deployment must route `/report/*` (and legacy `/reports/*`) and `/api/*` to FastAPI, and serve the Vite bundle at `/assets/*` on the same public origin. Configure `PUBLIC_APP_URL` as the externally reachable HTTPS origin.
+4. Invalid and missing UUIDs return a no-index 404 shell; storage/configuration failures return a no-index 503 shell. The production frontend is [https://llm-cost-optimizer-roan.vercel.app](https://llm-cost-optimizer-roan.vercel.app); the backend is [https://tokenwise-api-tvrk.onrender.com](https://tokenwise-api-tvrk.onrender.com). Vercel routes `/api/*`, `/api/health`, `/report/*`, and legacy `/reports/*` to FastAPI and preserves SPA fallback. Configure `PUBLIC_APP_URL` as the HTTPS frontend origin.
 
 ## Lead capture and email
 
@@ -109,8 +109,8 @@ flowchart LR
 
 1. `POST /api/v1/optimize` validates a non-empty list of uniquely identified workloads. Counts must be non-negative integers; percentages must be between 0 and 100. Unknown fields are rejected.
 2. The service matches each selected provider/model ID against the backend registry. The current price must be marked verified and provide complete rates; otherwise the endpoint returns HTTP 422 rather than substituting a price.
-3. Baseline monthly usage is request count times the supplied average input/output tokens. It uses the registry's rates per one million tokens, including the published long-context price when the input threshold is exceeded. DeepSeek uses its published peak rate; no off-peak schedule is assumed.
-4. Routing/downgrade candidates are restricted to cheaper models with verified quality evidence for the requested task and an acceptable tier for the selected quality preference. The three lowest priced eligible candidates are returned. No current registry quality assignment is verified, so the current result is no candidate and no routing savings.
+3. Baseline monthly usage is request count times the supplied average input/output tokens. It uses registry rates per one million tokens. DeepSeek uses its published peak rate; no off-peak schedule is assumed. OpenAI requests above the configured context-price threshold are rejected because long-context rates are not represented.
+4. Routing/downgrade candidates are restricted to cheaper, available models with verified prices and an acceptable task tier for the selected quality preference. The registry tiers are provisional engineering judgments based on provider positioning, not benchmark results. Up to three lowest-priced eligible candidates are returned; the chosen first candidate drives the routing estimate.
 5. Cache savings are not applied. The form reports repeated-prefix share but does not provide cache hit rate, cache lifetime, or write cadence. Applying cached-read prices without these values would overstate savings.
 6. Batch rates are applied only where both feature eligibility and exact input/output batch prices are verified. The declared eligible-request share is assumed to have the same average tokens per request as the remaining traffic.
 7. The requested 20% committed-capacity assumption is applied to the routed model's non-batch traffic only. This avoids stacking commitment and batch discounts on the same requests. It is an explicit scenario assumption, not a provider offer.
@@ -124,7 +124,7 @@ Unsupported or restricted combinations:
 
 - Caching cannot be priced until hit rate, cache retention/lifetime, and write cadence are available; a cached-input rate alone is insufficient.
 - Batch is not applied when model eligibility or exact batch rates are missing, even if a general batch discount is documented.
-- Routing is not applied when the task-specific quality tier is missing, unverified, or outside the requested quality preference.
+- Routing is not applied when the task-specific tier is missing or outside the requested quality preference. Engineering-judgment tiers are eligible but remain provisional and require workload-specific validation.
 - Any selected model with manual-review or incomplete price data is rejected for baseline calculation. No rate is inferred from another model or provider.
 - Committed capacity is not verified for any provider/model or contract. The 20% is the requested assumption and is kept separate from batch traffic.
 - Provider-specific cache and batch stacking has not been verified; the engine avoids stacking these mechanisms.

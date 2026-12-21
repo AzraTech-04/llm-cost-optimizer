@@ -12,7 +12,7 @@ Assume variable cost of service of **$125 per paid organization per month**, cov
 
 - Monthly gross profit = `$499 − $125 = $374`.
 - Gross margin = `$374 ÷ $499 = 74.95%` (about **75%**).
-- No invoices or production usage exist to validate the $125 cost. The application's shared AI-intake budget cap is $5/day ($150 in a 30-day month) per configured deployment; it does not establish total hosting cost or per-customer cost. Re-estimate COGS from actual provider, database, hosting, email, and support costs before setting prices.
+- Production integration checks were user-confirmed, but no invoices or measured per-customer costs were supplied to validate the $125 assumption. The application's shared AI-intake budget cap is $5/day ($150 in a 30-day month) per configured deployment; it does not establish total hosting cost or per-customer cost. Re-estimate COGS from actual provider, database, hosting, email, and support costs before setting prices.
 
 | Acquisition channel | Assumed loaded CAC | Basis for assumption | Gross-profit payback |
 | --- | ---: | --- | ---: |
@@ -33,4 +33,4 @@ ARR calculation at the target: `168 active organizations × $499/month × 12 = $
 
 ## Validation gates
 
-Before relying on this model, interview target buyers about current spend and procurement, test willingness-to-pay with a clear scope, measure actual activation-to-paid conversion, and replace estimated COGS/CAC with invoices and time logs. Recalculate margin and the month-18 customer requirement after the first real cohorts; do not use the Meterline 20% calculator scenario as proof of a commercial offer.
+Before relying on this model, use the interview notes in CUSTOMER_CONVERSATIONS.md as qualitative input, validate willingness-to-pay with a clear scope, measure actual activation-to-paid conversion, and replace estimated COGS/CAC with invoices and time logs. Recalculate margin and the month-18 customer requirement after the first real cohorts; do not use the Meterline 20% calculator scenario as proof of a commercial offer.

@@ -21,9 +21,7 @@ class PostgresLeadStore:
         self._database_url = database_url
 
     async def _connect(self) -> asyncpg.Connection:
-        return await asyncpg.connect(
-            self._database_url, ssl=database_ssl_context(), timeout=3.0
-        )
+        return await asyncpg.connect(self._database_url, ssl=database_ssl_context(), timeout=3.0)
 
     async def allow_ip_request(self, ip_hash: str, limit: int) -> bool:
         connection = await self._connect()
